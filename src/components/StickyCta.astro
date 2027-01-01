@@ -1,3 +1,10 @@
+---
+// While estimates are closed, the sticky bar points to the finds instead of the closed estimate section.
+const estimatesOpen = import.meta.env.PUBLIC_ESTIMATES_OPEN === "true";
+const href = estimatesOpen ? "#estimate" : "#finds";
+const label = estimatesOpen ? "Start an estimate" : "See the finds";
+---
+
 <div class="sticky-cta" id="sticky-cta" hidden>
-  <a href="#estimate" data-cta="sticky">Start an estimate</a>
+  <a href={href} data-cta="sticky">{label}</a>
 </div>

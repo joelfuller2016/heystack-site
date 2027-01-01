@@ -26,10 +26,15 @@ const details = document.getElementById("kanbanflow-details");
 if (toggle instanceof HTMLButtonElement && details) {
   details.hidden = true;
   toggle.hidden = false;
+  let reportedOpen = false;
   toggle.addEventListener("click", () => {
     const expanded = details.hidden;
     details.hidden = !expanded;
     toggle.setAttribute("aria-expanded", String(expanded));
-    track("kanbanflow_card_click", { expanded });
+    // Count the first open only, not later toggles or closes.
+    if (expanded && !reportedOpen) {
+      reportedOpen = true;
+      track("kanbanflow_card_click", { expanded });
+    }
   });
 }

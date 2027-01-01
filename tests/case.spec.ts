@@ -75,14 +75,25 @@ for (const [state, url] of [["closed", "/"], ["open", "http://127.0.0.1:4323/"]]
     await page.locator("#services h2").scrollIntoViewIfNeeded();
     await expect(sticky).toBeInViewport();
     const stickyLink = sticky.getByRole("link");
-    await expect(stickyLink).toHaveAttribute("href", "#estimate");
-    await stickyLink.click();
-    await expect(estimate).toBeInViewport();
-    await expect(destination).toBeInViewport();
-    await expect(sticky).toBeHidden();
-    expected.push("sticky");
-    expect((await metrics(page, "estimate_click")).map((event) => event.source)).toEqual(expected);
-    expect((await metrics(page, "cta_click")).map((event) => event.location)).toEqual(expected);
+    if (state === "open") {
+      await expect(stickyLink).toHaveText("Start an estimate");
+      await expect(stickyLink).toHaveAttribute("href", "#estimate");
+      await stickyLink.click();
+      await expect(estimate).toBeInViewport();
+      await expect(destination).toBeInViewport();
+      await expect(sticky).toBeHidden();
+      expected.push("sticky");
+      expect((await metrics(page, "estimate_click")).map((event) => event.source)).toEqual(expected);
+      expect((await metrics(page, "cta_click")).map((event) => event.location)).toEqual(expected);
+    } else {
+      // Estimates are closed, so the sticky bar offers the finds and sends no estimate_click.
+      await expect(stickyLink).toHaveText("See the finds");
+      await expect(stickyLink).toHaveAttribute("href", "#finds");
+      await stickyLink.click();
+      await expect(page.locator("#finds h2")).toBeInViewport();
+      expect((await metrics(page, "estimate_click")).map((event) => event.source)).toEqual(expected);
+      expect((await metrics(page, "cta_click")).map((event) => event.location)).toEqual([...expected, "sticky"]);
+    }
   });
 }
 
@@ -217,7 +228,12 @@ test("the glint stays on the photographed needle eye and its tag stays inside th
     const eyeY = print.y + y * print.height;
     expect(Math.abs(glint.x + glint.width / 2 - eyeX)).toBeLessThan(2);
     expect(Math.abs(glint.y + glint.height / 2 - eyeY)).toBeLessThan(2);
-    expect(Math.abs(tag.y + tag.height / 2 - eyeY)).toBeLessThan(5);
+    if (width === 390) {
+      // On phones the tag sits below the glint so it does not cover the glint's rays.
+      expect(tag.y).toBeGreaterThanOrEqual(glint.y + glint.height);
+    } else {
+      expect(Math.abs(tag.y + tag.height / 2 - eyeY)).toBeLessThan(5);
+    }
     expect(tag.x).toBeGreaterThanOrEqual(0);
     expect(tag.x + tag.width).toBeLessThanOrEqual(width);
   }
@@ -290,7 +306,13 @@ test("the KanbanFlow disclosure is keyboard reachable and records one event per 
   await page.keyboard.press("Space");
   await expect(toggle).toHaveAttribute("aria-expanded", "false");
   await expect(details).toBeHidden();
-  expect(await metrics(page, "kanbanflow_card_click")).toHaveLength(2);
+  // Only the first open per page view is counted; closing and reopening add nothing.
+  expect(await metrics(page, "kanbanflow_card_click")).toHaveLength(1);
+  await toggle.click();
+  await expect(details).toBeVisible();
+  await toggle.click();
+  await expect(details).toBeHidden();
+  expect(await metrics(page, "kanbanflow_card_click")).toEqual([{ name: "kanbanflow_card_click", expanded: true }]);
 });
 
 test("a short phone viewport places the needle when the first slot comes into view", async ({ page }) => {
