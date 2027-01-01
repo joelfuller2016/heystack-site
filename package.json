@@ -7,6 +7,7 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview --host 127.0.0.1 --port 4321",
+    "preview:pages": "npm run build && wrangler pages dev dist --ip 127.0.0.1 --port 8788 --show-interactive-dev-session=false",
     "test": "playwright test",
     "test:axe": "playwright test tests/axe.spec.ts",
     "lighthouse": "node scripts/lighthouse.mjs",
@@ -22,6 +23,7 @@
     "@playwright/test": "^1.66.1",
     "chrome-launcher": "^1.2.3",
     "lighthouse": "^13.9.1",
-    "typescript": "^7.1.2"
+    "typescript": "^7.1.2",
+    "wrangler": "^4.177.0"
   }
 }

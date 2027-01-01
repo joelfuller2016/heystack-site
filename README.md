@@ -2,6 +2,8 @@
 
 Marketing site for [heystack.studio](https://heystack.studio). Built with Astro (static output). Hero filaments and the estimate form are the only interactive pieces.
 
+The repo is public. Never commit secrets, `.env` files, or `.dev.vars`. Copy `.env.example` only if you need a local flag file.
+
 ## Develop
 
 ```bash
@@ -15,7 +17,11 @@ npm run dev
 npm run build
 ```
 
+Astro writes the static site to `dist/`. Pages Functions live in `functions/` at the repo root.
+
 ## Preview
+
+Static preview (no Functions):
 
 ```bash
 npm run build
@@ -24,7 +30,32 @@ npm run preview
 
 Then open http://127.0.0.1:4321/
 
-Cloudflare Pages Functions in `functions/` are not served by `astro preview`. The estimate form still runs; a POST from preview returns the failure card because `/api/estimate` is missing. A real 202 needs Pages Functions (or `wrangler pages dev dist` locally). Delivery stays off. `/api/events` is the same: preview has no stub, Pages does.
+Pages preview, including `/api/estimate` and `/api/events`:
+
+```bash
+npm run preview:pages
+```
+
+Then open http://127.0.0.1:8788/
+
+`astro preview` does not serve Pages Functions. A form POST on that preview shows the failure card because `/api/estimate` is missing. `npm run preview:pages` uses `wrangler pages dev` and returns the local 202 stub. Delivery stays off.
+
+## Cloudflare Pages (dashboard, no deploy from this repo)
+
+Do not create a Cloudflare project from this agent, and do not run `wrangler pages deploy`.
+
+When Joel is ready to connect hosting:
+
+1. In the Cloudflare dashboard, open **Workers & Pages** → **Create** → **Pages** → **Connect to Git**.
+2. Select this repository.
+3. Set **Framework preset** to Astro (or None).
+4. Set **Build command** to `npm run build`.
+5. Set **Build output directory** to `dist`.
+6. Leave the root directory as `/` so `functions/` is picked up automatically.
+7. Leave `ESTIMATE_DELIVERY_ENABLED` unset, or set it to `false`. Do not add a mail destination yet.
+8. After the first successful Pages build, attach `heystack.studio` in the Pages custom-domain settings.
+
+`wrangler.toml` records `pages_build_output_dir = "./dist"` for local `wrangler pages dev`. Dashboard Git builds still use the output directory entered above.
 
 ## Tests and gates
 
@@ -39,7 +70,7 @@ npm run lighthouse
 
 `POST /api/estimate` validates the payload, rejects the honeypot, and returns **202** JSON. It does not send email.
 
-- `ESTIMATE_DELIVERY_ENABLED` unset: delivery stays off.
+- `ESTIMATE_DELIVERY_ENABLED` unset or `false`: delivery stays off.
 - Even if the flag is set, no recipient is wired.
 
 TODO-JOEL: after Joel approves a destination, add Cloudflare Email Routing (or another approved transport). Do not put a live address in this repo until then.
