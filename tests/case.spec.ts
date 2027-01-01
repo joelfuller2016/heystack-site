@@ -4,7 +4,6 @@ interface Metric {
   name: string;
   source?: string;
   location?: string;
-  via?: string;
 }
 
 declare global {
@@ -172,14 +171,12 @@ test("reduced motion immediately shows the find and places the needle before scr
   await page.goto("/", { waitUntil: "domcontentloaded" });
   // Read a snapshot at DOM readiness, without an assertion retry that could mask a delayed reveal.
   const initial = await page.evaluate(() => ({
-    hunting: document.querySelector("#hero")!.classList.contains("hunting"),
+    veilOpacity: getComputedStyle(document.querySelector(".veil")!).opacity,
     tagOpacity: getComputedStyle(document.querySelector("#tag")!).opacity,
     needleTransform: getComputedStyle(document.querySelector("#find-01 .pin svg")!).transform,
     animated: Array.from(document.querySelectorAll(".glint, .veil, #tag")).some((el) => el.getAnimations().length > 0),
   }));
-  expect(initial).toEqual({ hunting: false, tagOpacity: "1", needleTransform: "none", animated: false });
-  await expect(page.locator("#hstat")).toContainText(/Found.*KanbanFlow/i);
-  await expect(page.locator("#replay")).toBeHidden();
+  expect(initial).toEqual({ veilOpacity: "0", tagOpacity: "1", needleTransform: "none", animated: false });
   expect(await metrics(page, "case_in_view")).toHaveLength(0);
   await page.locator("#case").scrollIntoViewIfNeeded();
   await expect.poll(() => metrics(page, "case_in_view")).toHaveLength(1);
@@ -200,7 +197,7 @@ test("the initial glint and hay reveal finish in about 900ms", async ({ page }) 
     });
   });
   await page.goto("/");
-  await expect(page.locator("#hstat")).toContainText(/Found.*KanbanFlow/i);
+  await expect(page.locator("#tag")).toHaveCSS("opacity", "1");
   const { glint, veil } = await page.evaluate(() => window.revealAnimations);
   expect(glint.opacity).toContain(1);
   expect(glint.duration).toBeLessThan(veil.duration);
@@ -209,7 +206,7 @@ test("the initial glint and hay reveal finish in about 900ms", async ({ page }) 
   expect(veil.opacity[0]).toBe(1);
   expect(veil.opacity.at(-1)).toBe(0);
   await expect(page.locator(".veil")).toHaveCSS("opacity", "0");
-  await expect(page.locator("#tag")).toHaveCSS("opacity", "1");
+  await expect(page.locator(".glint")).toHaveCSS("opacity", "0");
 });
 
 test("the glint stays on the photographed needle eye and its tag stays inside the viewport", async ({ page }) => {
@@ -237,20 +234,6 @@ test("the glint stays on the photographed needle eye and its tag stays inside th
     expect(tag.x).toBeGreaterThanOrEqual(0);
     expect(tag.x + tag.width).toBeLessThanOrEqual(width);
   }
-});
-
-test("replay is keyboard operable and only a deliberate replay reports a hero reveal", async ({ page }) => {
-  await recordMetrics(page);
-  await page.goto("/");
-  const status = page.locator("#hstat");
-  await expect(status).toContainText(/Found.*KanbanFlow/i);
-  expect(await metrics(page, "hero_reveal")).toHaveLength(0);
-  const replay = page.getByRole("button", { name: /Replay the find/i });
-  await replay.focus();
-  await page.keyboard.press("Enter");
-  await expect(status).toContainText(/Searching/i);
-  await expect(status).toContainText(/Found.*KanbanFlow/i);
-  expect(await metrics(page, "hero_reveal")).toEqual([{ name: "hero_reveal", via: "replay" }]);
 });
 
 test("slot 01 slides into its pin on first view and stays placed on return", async ({ page }) => {

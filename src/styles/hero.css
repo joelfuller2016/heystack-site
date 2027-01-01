@@ -13,7 +13,6 @@
 }
 
 .eyebrow,
-.hunt-hint,
 .find-tag small {
   font-family: ui-monospace, monospace;
   text-transform: uppercase;
@@ -170,42 +169,21 @@
   box-shadow: 0 0 28px #b69cff55;
 }
 
-.hunt-hint {
-  position: absolute;
-  z-index: 2;
-  left: var(--gutter);
-  bottom: 52px;
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 14px;
-  color: var(--soft);
-  font-size: 11px;
-}
-
-#replay {
-  min-height: 44px;
-  padding: 8px 14px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: #101016ed;
-  font: inherit;
-  text-transform: inherit;
-  letter-spacing: inherit;
-  cursor: pointer;
-}
-
 @media (prefers-reduced-motion: no-preference) {
-  .hero:not(.found) .veil {
-    animation: light-hay 900ms ease-out both;
+  .veil {
+    animation: light-hay 900ms ease-out backwards;
   }
 
-  .hero:not(.found) .glint {
-    animation: needle-glint 550ms ease-out both;
+  .glint {
+    animation: needle-glint 550ms ease-out backwards;
   }
 
-  .hero:not(.found) .find-tag:not(:focus-visible) {
-    animation: identify-find 900ms ease-out both;
+  .find-tag {
+    animation: identify-find 900ms ease-out backwards;
+  }
+
+  .find-tag:focus-visible {
+    opacity: 1 !important;
   }
 
   @keyframes light-hay {
@@ -307,12 +285,4 @@
   }
   .find-tag::before { display: none; }
   .find-tag > span { padding: 8px 10px; }
-
-  .hunt-hint {
-    left: var(--gutter);
-    right: var(--gutter);
-    bottom: 14px;
-    gap: 4px 12px;
-    font-size: 10px;
-  }
 }
