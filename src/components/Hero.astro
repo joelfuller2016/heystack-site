@@ -1,4 +1,7 @@
 ---
+const estimatesOpen = import.meta.env.PUBLIC_ESTIMATES_OPEN === "true";
+const estimateCta = estimatesOpen ? "Get a free estimate" : "Estimates opening soon";
+const navCta = estimatesOpen ? "Get an estimate" : "Estimates";
 ---
 
 <header class="hero" id="hero">
@@ -13,7 +16,7 @@
       <li><a href="#how">How we work</a></li>
       <li><a href="#work">Work</a></li>
     </ul>
-    <a class="navcta" href="#estimate" data-cta="nav">Get an estimate</a>
+    <a class="navcta" href="#estimate" data-cta="nav">{navCta}</a>
   </nav>
   <div class="menu-scrim" id="menu-scrim" hidden></div>
 
@@ -79,7 +82,7 @@
       <span class="short">.NET &amp; AI development, Azure cloud, integrations and IT consulting.</span>
     </p>
     <div class="ctas">
-      <a class="btn" href="#estimate" data-cta="hero">Get a free estimate</a>
+      <a class="btn" href="#estimate" data-cta="hero">{estimateCta}</a>
       <a class="btn2" href="#services">Services</a>
     </div>
   </div>

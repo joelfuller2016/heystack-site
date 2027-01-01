@@ -1,4 +1,5 @@
 ---
+const estimatesOpen = import.meta.env.PUBLIC_ESTIMATES_OPEN === "true";
 const services = [
   "Custom app",
   "AI & automation",
@@ -12,17 +13,27 @@ const services = [
 <section class="quote" id="estimate" aria-labelledby="h-est">
   <div class="wrap qgrid">
     <div>
-      <p class="kick">Free estimate</p>
-      <h2 id="h-est">Tell us what you're <em class="grad">looking for.</em></h2>
-      <p class="sub">Three short steps. A person reads every request.</p>
-      <ul class="qpromise">
-        <li>Free estimate, no obligation</li>
-        <!-- TODO-JOEL: confirm reply time before showing a reply-time promise -->
-        <!-- TODO-JOEL: confirm public inbox quotes@heystack.studio before showing it -->
-      </ul>
+      <p class="kick">{estimatesOpen ? "Free estimate" : "Estimates"}</p>
+      <h2 id="h-est">{estimatesOpen ? <>Tell us what you're <em class="grad">looking for.</em></> : <>Estimates <em class="grad">opening soon.</em></>}</h2>
+      <p class="sub">{estimatesOpen ? "Three short steps. A person reads every request." : "The estimate request form is not open yet. Nothing on this page sends a request."}</p>
+      {estimatesOpen && (
+        <ul class="qpromise">
+          <li>Free estimate, no obligation</li>
+          <!-- TODO-JOEL: confirm reply time before showing a reply-time promise -->
+          <!-- TODO-JOEL: confirm public inbox quotes@heystack.studio before showing it -->
+        </ul>
+      )}
     </div>
 
     <div class="qcard" id="estimate-card">
+      {!estimatesOpen && (
+        <div class="qsoon">
+          <h3 class="qh">Estimates opening soon</h3>
+          <p>Heystack is not taking estimate requests yet. Check back here when the form opens.</p>
+        </div>
+      )}
+      {estimatesOpen && (
+      <>
       <form class="estimate-form" id="estimate-form" method="post" action="/api/estimate">
         <p class="qmeta js-only" id="step-live" aria-live="polite">Step 1 of 3</p>
         <ol class="qprog js-only" aria-label="Progress">
@@ -129,10 +140,14 @@ const services = [
           <textarea id="estimate-copy-text" readonly rows="7"></textarea>
         </label>
       </div>
+      </>
+      )}
     </div>
   </div>
 </section>
 
-<script>
-  import "../scripts/estimate.ts";
-</script>
+{estimatesOpen && (
+  <script>
+    import "../scripts/estimate.ts";
+  </script>
+)}

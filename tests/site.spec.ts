@@ -24,7 +24,7 @@ test("rendered page has no TODO-JOEL or PLACEHOLDER text", async ({ page }) => {
 });
 
 test("form validation shows inline errors and keeps the visitor on the step", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("http://127.0.0.1:4323/");
   await page.locator("#estimate").scrollIntoViewIfNeeded();
   await page.getByRole("button", { name: "Next: your project" }).click();
   await expect(page.locator("#err-services")).toHaveText(/Pick at least one/);
@@ -37,7 +37,7 @@ test("form validation shows inline errors and keeps the visitor on the step", as
 });
 
 test("Back keeps entered data", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("http://127.0.0.1:4323/");
   await page.locator("#estimate").scrollIntoViewIfNeeded();
   await fillStep1(page, "Integration");
   await page.locator("#description").fill("Payroll export and scheduling do not talk to each other.");
@@ -52,7 +52,7 @@ test("Back keeps entered data", async ({ page }) => {
 });
 
 test("Back to step 1 focuses the service legend", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("http://127.0.0.1:4323/");
   await page.locator("#estimate").scrollIntoViewIfNeeded();
   await fillStep1(page);
   await page.getByRole("button", { name: "Back" }).click();
@@ -61,7 +61,7 @@ test("Back to step 1 focuses the service legend", async ({ page }) => {
 });
 
 test("client length limits match the estimate API", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("http://127.0.0.1:4323/");
   await page.locator("#estimate").scrollIntoViewIfNeeded();
   await fillStep1(page);
   await page.locator("#description").evaluate((field) => {
@@ -94,7 +94,7 @@ test("API 400 returns the visitor to the matching field", async ({ page }) => {
       body: JSON.stringify({ ok: false, error: "Please shorten the project description." }),
     });
   });
-  await page.goto("/");
+  await page.goto("http://127.0.0.1:4323/");
   await page.locator("#estimate").scrollIntoViewIfNeeded();
   await fillStep1(page);
   await fillStep2(page);
@@ -108,7 +108,7 @@ test("API 400 returns the visitor to the matching field", async ({ page }) => {
 });
 
 test("Not sure yet is exclusive", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("http://127.0.0.1:4323/");
   await page.locator("#estimate").scrollIntoViewIfNeeded();
   await page.getByRole("checkbox", { name: "Custom app" }).check();
   await page.getByRole("checkbox", { name: "AI & automation" }).check();
@@ -121,7 +121,7 @@ test("Not sure yet is exclusive", async ({ page }) => {
 });
 
 test("empty contact submit shows inline errors", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("http://127.0.0.1:4323/");
   await page.locator("#estimate").scrollIntoViewIfNeeded();
   await fillStep1(page);
   await fillStep2(page);
@@ -150,7 +150,7 @@ test("clipboard failure shows selectable details", async ({ page }) => {
       body: JSON.stringify({ ok: false }),
     });
   });
-  await page.goto("/");
+  await page.goto("http://127.0.0.1:4323/");
   await page.locator("#estimate").scrollIntoViewIfNeeded();
   await fillStep1(page);
   await fillStep2(page);
@@ -185,7 +185,7 @@ test("a second submit cannot replace a successful confirmation", async ({ page }
       body: JSON.stringify({ ok: false }),
     });
   });
-  await page.goto("/");
+  await page.goto("http://127.0.0.1:4323/");
   await page.locator("#estimate").scrollIntoViewIfNeeded();
   await fillStep1(page);
   await fillStep2(page);
@@ -212,7 +212,7 @@ test("a pending submit locks the form until the response arrives", async ({ page
       body: JSON.stringify({ ok: true, accepted: true }),
     });
   });
-  await page.goto("/");
+  await page.goto("http://127.0.0.1:4323/");
   await page.locator("#estimate").scrollIntoViewIfNeeded();
   await fillStep1(page);
   await fillStep2(page);
@@ -235,7 +235,7 @@ test("confirmation appears only after a real 202", async ({ page }) => {
       body: JSON.stringify({ ok: true, accepted: true }),
     });
   });
-  await page.goto("/");
+  await page.goto("http://127.0.0.1:4323/");
   await page.locator("#estimate").scrollIntoViewIfNeeded();
   await fillStep1(page);
   await fillStep2(page);
@@ -253,7 +253,7 @@ test("failure shows retry and copy details, and a 200 is not treated as success"
       body: JSON.stringify({ ok: true }),
     });
   });
-  await page.goto("/");
+  await page.goto("http://127.0.0.1:4323/");
   await page.locator("#estimate").scrollIntoViewIfNeeded();
   await fillStep1(page);
   await fillStep2(page);
@@ -274,7 +274,7 @@ test("reduced motion uses the static revealed hero", async ({ page }) => {
   await expect(page.locator("#reveal-toggle")).toBeHidden();
   await expect(page.locator(".ring")).toBeHidden();
   await expect(page.getByRole("heading", { name: /Pull back the noise/ })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Get a free estimate" }).first()).toBeVisible();
+  await expect(page.getByRole("link", { name: "Estimates opening soon" }).first()).toBeVisible();
 });
 
 test("keyboard can reveal and reset the hero", async ({ page }) => {
@@ -347,7 +347,7 @@ test("phone sticky bar leaves the how-we-work steps clear", async ({ page }) => 
 
 test("focusing the last estimate field leaves it above the sticky bar", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/");
+  await page.goto("http://127.0.0.1:4323/");
   await page.locator("#estimate").scrollIntoViewIfNeeded();
   await fillStep1(page);
   await fillStep2(page);
@@ -392,7 +392,7 @@ test("phone drag on the pearl reaches the hero canvas", async ({ page }) => {
     return document.elementFromPoint(pearlX, pearlY)?.id ?? "";
   });
   expect(hit).toBe("filaments");
-  await page.getByRole("link", { name: "Get a free estimate" }).first().click();
+  await page.getByRole("link", { name: "Estimates opening soon" }).first().click();
   await expect(page.locator("#estimate")).toBeInViewport();
 });
 
@@ -457,7 +457,7 @@ test("step_complete fires once per step per session", async ({ page }) => {
       events.push({ name: detail.name, step: detail.step });
     });
   });
-  await page.goto("/");
+  await page.goto("http://127.0.0.1:4323/");
   await page.locator("#estimate").scrollIntoViewIfNeeded();
   await fillStep1(page);
   await page.getByRole("button", { name: "Back" }).click();
@@ -479,7 +479,7 @@ test("768px uses the compact nav and keeps the drag cue off the headline", async
   await page.goto("/");
   await expect(page.locator(".links")).toBeHidden();
   await expect(page.locator(".navcta")).toBeHidden();
-  await expect(page.getByRole("link", { name: "Get a free estimate" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Estimates opening soon" })).toBeVisible();
 
   const overlap = await page.evaluate(() => {
     const cue = document.querySelector(".ring span");
@@ -505,7 +505,7 @@ test("desktop headline wraps to three lines", async ({ page }) => {
 });
 
 test("name field describes its error", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("http://127.0.0.1:4323/");
   await expect(page.locator("#name")).toHaveAttribute("aria-describedby", "err-name");
 });
 
@@ -616,6 +616,37 @@ test("open menu traps tab, keeps links tall, and focuses the section heading", a
   await page.locator("#site-menu").getByRole("link", { name: "Services" }).click();
   await expect(page.locator("#h-svc")).toBeFocused();
   await expect(page.getByRole("button", { name: "Menu", exact: true })).toHaveAttribute("aria-expanded", "false");
+});
+
+test("closed estimates page has no submit path or email address", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "Estimates opening soon." })).toBeVisible();
+  await expect(page.locator("#estimate-form")).toHaveCount(0);
+  await expect(page.locator('button[type="submit"]')).toHaveCount(0);
+  await expect(page.locator('input[type="email"]')).toHaveCount(0);
+  const text = await page.locator("body").innerText();
+  expect(text).not.toMatch(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i);
+  expect(text).not.toContain("Found it. Your request is in.");
+  await expect(page.getByRole("link", { name: "Estimates opening soon" }).first()).toHaveAttribute("href", "#estimate");
+  await page.getByRole("link", { name: "Estimates opening soon" }).first().click();
+  await expect(page.locator("#estimate")).toBeInViewport();
+});
+
+test("canonical link and website JSON-LD point at heystack.studio", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://heystack.studio/");
+  await expect(page.locator('meta[property="og:url"]')).toHaveAttribute("content", "https://heystack.studio/");
+  const jsonLd = await page.locator('script[type="application/ld+json"]').textContent();
+  expect(JSON.parse(jsonLd ?? "{}")).toMatchObject({
+    "@type": "WebSite",
+    name: "Heystack",
+    url: "https://heystack.studio",
+  });
+  await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
+  const robots = await page.request.get("/robots.txt");
+  expect(await robots.text()).toContain("Sitemap: https://heystack.studio/sitemap-index.xml");
+  const sitemap = await page.request.get("/sitemap-index.xml");
+  expect(await sitemap.text()).toContain("https://heystack.studio/");
 });
 
 test("axe has zero violations on the home page", async ({ page }) => {
