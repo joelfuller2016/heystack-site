@@ -272,6 +272,20 @@ h2 {
   font-weight: 600;
 }
 
+.menu-toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 10px 16px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(20, 20, 28, 0.72);
+  color: var(--ink);
+  cursor: pointer;
+}
+
 .hero {
   position: relative;
   min-height: min(900px, 100svh);
@@ -348,9 +362,13 @@ h2 {
 .hcopy {
   position: relative;
   z-index: 4;
-  max-width: 640px;
+  max-width: calc(640px + var(--gutter) * 2);
   padding: 230px var(--gutter) 80px;
   pointer-events: none;
+}
+
+.hero h1 {
+  max-width: 11.5ch;
 }
 
 .hcopy a {
@@ -890,13 +908,32 @@ legend {
 }
 
 @media (max-width: 900px) {
-  .links,
+  .menu-toggle {
+    display: inline-flex;
+  }
+
   .navcta {
     display: none;
   }
 
   .nav {
     padding: 20px var(--gutter);
+    flex-wrap: wrap;
+  }
+
+  html.js .links {
+    display: none;
+    position: absolute;
+    top: calc(100% - 8px);
+    right: var(--gutter);
+    left: var(--gutter);
+    flex-direction: column;
+    border-radius: 18px;
+    padding: 10px;
+  }
+
+  html.js .nav.is-open .links {
+    display: flex;
   }
 
   .svcs {

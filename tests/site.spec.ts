@@ -403,6 +403,36 @@ test("768px uses the compact nav and keeps the drag cue off the headline", async
   expect(overlap).toBe(false);
 });
 
+test("desktop headline wraps to three lines", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  await page.evaluate(() => document.fonts.ready);
+  const lines = await page.locator("h1").evaluate((heading) => {
+    const style = getComputedStyle(heading);
+    const lineHeight = Number.parseFloat(style.lineHeight);
+    return Math.round(heading.getBoundingClientRect().height / lineHeight);
+  });
+  expect(lines).toBe(3);
+});
+
+test("name field describes its error", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("#name")).toHaveAttribute("aria-describedby", "err-name");
+});
+
+test("phone menu opens, closes on Escape, and returns focus", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const toggle = page.getByRole("button", { name: "Menu" });
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  await expect(page.getByRole("link", { name: "Services" }).first()).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await expect(toggle).toBeFocused();
+});
+
 test("axe has zero violations on the home page", async ({ page }) => {
   await page.goto("/");
   const results = await new AxeBuilder({ page }).analyze();

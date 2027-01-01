@@ -1,5 +1,38 @@
 import { track } from "./track";
 
+document.documentElement.classList.add("js");
+
+const menuToggle = document.getElementById("menu-toggle");
+const siteMenu = document.getElementById("site-menu");
+const nav = menuToggle?.closest(".nav");
+
+function setMenu(open: boolean): void {
+  if (!(menuToggle instanceof HTMLButtonElement) || !nav) return;
+  menuToggle.setAttribute("aria-expanded", open ? "true" : "false");
+  nav.classList.toggle("is-open", open);
+  if (open) {
+    const first = siteMenu?.querySelector("a");
+    if (first instanceof HTMLElement) first.focus();
+  }
+}
+
+menuToggle?.addEventListener("click", () => {
+  const open = menuToggle.getAttribute("aria-expanded") !== "true";
+  setMenu(open);
+  if (!open && menuToggle instanceof HTMLButtonElement) menuToggle.focus();
+});
+
+siteMenu?.querySelectorAll("a").forEach((link) => {
+  link.addEventListener("click", () => setMenu(false));
+});
+
+document.addEventListener("keydown", (event) => {
+  if (event.key !== "Escape") return;
+  if (menuToggle?.getAttribute("aria-expanded") !== "true") return;
+  setMenu(false);
+  if (menuToggle instanceof HTMLButtonElement) menuToggle.focus();
+});
+
 const sticky = document.getElementById("sticky-cta");
 const hero = document.getElementById("hero");
 const estimate = document.getElementById("estimate");

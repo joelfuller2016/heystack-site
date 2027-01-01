@@ -82,7 +82,7 @@ const services = [
         <fieldset data-step="3">
           <legend class="qh" tabindex="-1">Where should we send the estimate?</legend>
           <label class="fl" for="name">Name</label>
-          <input id="name" name="name" autocomplete="name" required maxlength="120" />
+          <input id="name" name="name" autocomplete="name" required maxlength="120" aria-describedby="err-name" />
           <p class="err" id="err-name" role="alert"></p>
           <label class="fl" for="email">Work email</label>
           <input id="email" name="email" type="email" autocomplete="email" inputmode="email" required maxlength="254" aria-describedby="err-email" />
