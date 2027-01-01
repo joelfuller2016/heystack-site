@@ -249,7 +249,7 @@
   .hero-frame {
     position: relative;
     flex: 1 0 auto;
-    min-height: clamp(320px, 88vw, 560px);
+    min-height: max(320px, 98vw);
     margin-top: 20px;
   }
 
@@ -257,7 +257,7 @@
     /* (406,180) in the 720 × 768 phone crop */
     --eye-x: 56.39%;
     --eye-y: 23.44%;
-    width: max(100cqw, 93.75cqh);
+    width: 125cqw;
     aspect-ratio: 720 / 768;
     left: 50%;
     top: 0;
@@ -276,11 +276,13 @@
     background: linear-gradient(180deg, var(--bg), transparent 18%, transparent 63%, var(--bg));
   }
 
+  .glint { width: clamp(80px, 21vw, 112px); }
+
   /* Sit below and to the right of the glint so the tag does not cover its rays. */
   .find-tag {
-    top: calc(var(--eye-y) + 44px);
+    top: calc(var(--eye-y) + 16%);
     left: auto;
-    right: 12px;
+    right: calc((100% - 100cqw) / 2 + 12px);
     transform: none;
   }
   .find-tag::before { display: none; }

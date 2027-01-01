@@ -211,7 +211,7 @@ test("the initial glint and hay reveal finish in about 900ms", async ({ page }) 
 
 test("the glint stays on the photographed needle eye and its tag stays inside the viewport", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  for (const width of [390, 768, 1024, 1440, 1920]) {
+  for (const width of [360, 390, 430, 640, 768, 1024, 1440, 1920]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/");
     const print = await page.locator(".hero-art img").boundingBox();
@@ -219,13 +219,15 @@ test("the glint stays on the photographed needle eye and its tag stays inside th
     const tag = await page.locator("#tag").boundingBox();
     if (!print || !glint || !tag) throw new Error(`Missing hero artwork at ${width}px`);
     // Coordinates of the eye in the supplied desktop image and the cropped phone image.
-    const x = width === 390 ? 406 / 720 : 1204 / 1600;
-    const y = width === 390 ? 180 / 768 : 319 / 900;
+    const x = width <= 640 ? 406 / 720 : 1204 / 1600;
+    const y = width <= 640 ? 180 / 768 : 319 / 900;
     const eyeX = print.x + x * print.width;
     const eyeY = print.y + y * print.height;
     expect(Math.abs(glint.x + glint.width / 2 - eyeX)).toBeLessThan(2);
     expect(Math.abs(glint.y + glint.height / 2 - eyeY)).toBeLessThan(2);
-    if (width === 390) {
+    if (width <= 640) {
+      expect(print.width).toBeGreaterThanOrEqual(width * 1.2);
+      expect(glint.width).toBeGreaterThanOrEqual(80);
       // On phones the tag sits below the glint so it does not cover the glint's rays.
       expect(tag.y).toBeGreaterThanOrEqual(glint.y + glint.height);
     } else {
