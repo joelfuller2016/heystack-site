@@ -243,6 +243,8 @@ test("reduced motion uses the static revealed hero", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("#hero")).toHaveClass(/is-revealed/);
   await expect(page.locator("#filaments")).toBeHidden();
+  await expect(page.locator("#reveal-toggle")).toBeHidden();
+  await expect(page.locator(".ring")).toBeHidden();
   await expect(page.getByRole("heading", { name: /Pull back the noise/ })).toBeVisible();
   await expect(page.getByRole("link", { name: "Get a free estimate" }).first()).toBeVisible();
 });

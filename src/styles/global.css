@@ -1053,7 +1053,9 @@ legend {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  #filaments {
+  #filaments,
+  .ring,
+  .reveal-toggle {
     display: none;
   }
 
