@@ -55,7 +55,8 @@ for (const [state, url] of [["closed", "/"], ["open", "http://127.0.0.1:4323/"]]
       await expect(link).toHaveCSS("outline-style", "solid");
       expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
       await page.keyboard.press("Enter");
-      await expect(page.locator("#h-est")).toBeFocused();
+      await expect(page.locator("#estimate-form")).toBeInViewport();
+      expect(await metrics(page, "estimate_click")).toEqual([{ name: "estimate_click", source: "case_slot02" }]);
     }
 
     const clicks = [

@@ -158,7 +158,7 @@
 }
 
 .case-status,
-.case-button {
+.case-button:not([hidden]) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
