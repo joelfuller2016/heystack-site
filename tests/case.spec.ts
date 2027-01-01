@@ -45,7 +45,11 @@ for (const [state, url] of [["closed", "/"], ["open", "http://127.0.0.1:4323/"]]
 
     const next = page.locator("#case article").nth(1);
     if (state === "closed") {
-      await expect(next.getByText("In the works", { exact: true })).toBeVisible();
+      const chip = next.locator(".case-status");
+      await expect(chip).toBeVisible();
+      await expect(chip).toContainText("In the works");
+      await expect(chip).toHaveCSS("border-top-width", "0px");
+      await expect(next.locator(".case-status-note")).toHaveText("We're building the next find now.");
       await expect(next.locator("a, button")).toHaveCount(0);
     } else {
       const link = next.getByRole("link", { name: "Tell us what you're looking for" });
@@ -302,9 +306,9 @@ test("the KanbanFlow disclosure is keyboard reachable and records one event per 
   await expect(toggle).toHaveAttribute("aria-expanded", "true");
   await expect(details).toBeVisible();
   await expect(details.getByRole("listitem")).toHaveText([
-    /queue cards.*AI coding bots.*your own PCs/,
-    /Git worktrees.*pull requests.*owner must approve each deployment/,
-    /Fleet view.*each PC.*each bot/,
+    "Every task on one board, from to-do to done.",
+    "See who has each task at a glance.",
+    "Each task keeps its history, so nothing gets lost.",
   ]);
   expect(await metrics(page, "kanbanflow_card_click")).toHaveLength(1);
   await page.keyboard.press("Space");

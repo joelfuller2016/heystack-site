@@ -173,9 +173,36 @@
   font-weight: 600;
 }
 
+.case-status-group {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+/* A status chip, not a button: tinted fill, no border, smaller type. */
 .case-status {
-  border: 1px solid var(--line);
+  min-height: 0;
+  gap: 7px;
+  padding: 5px 11px;
+  border: 0;
+  background: rgba(182, 156, 255, 0.14);
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.case-status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #b69cff;
+}
+
+.case-status-note {
   color: var(--soft);
+  font-size: 13.5px;
+  line-height: 1.45;
 }
 
 .case-button {

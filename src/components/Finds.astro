@@ -63,9 +63,9 @@ const openSlots = [
             <span class="live-dot">Live</span>
           </div>
           <ul class="find-details" id="kanbanflow-details">
-            <li>On the KanbanFlow board, only the owner can queue cards for a fleet of AI coding bots running on your own PCs.</li>
-            <li>Bots claim queued cards, work in separate Git worktrees and open pull requests. Cards move through review, QA, merge and deployment. The owner must approve each deployment.</li>
-            <li>The Fleet view shows each PC, its bots and what each bot is working on.</li>
+            <li>Every task on one board, from to-do to done.</li>
+            <li>See who has each task at a glance.</li>
+            <li>Each task keeps its history, so nothing gets lost.</li>
           </ul>
         </article>
 
@@ -84,7 +84,10 @@ const openSlots = [
               {slot.action ? (
                 <a class="case-button" href="#estimate" data-cta={`case_slot${slot.number}`}>{slot.action} <span aria-hidden="true">→</span></a>
               ) : (
-                <span class="case-status">In the works</span>
+                <span class="case-status-group">
+                  <span class="case-status"><span class="case-status-dot" aria-hidden="true"></span>In the works</span>
+                  <span class="case-status-note">We're building the next find now.</span>
+                </span>
               )}
             </div>
           </article>
