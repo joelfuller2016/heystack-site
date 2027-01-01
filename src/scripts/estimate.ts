@@ -92,12 +92,10 @@ if (form instanceof HTMLFormElement && card) {
     }
 
     submitting = true;
-    const submitButtons = [...form.querySelectorAll<HTMLButtonElement>('button[type="submit"]')];
-    submitButtons.forEach((button) => {
-      button.disabled = true;
-    });
-    track("estimate_submit");
     const payload = readForm();
+    setFormLocked(true);
+    track("estimate_submit");
+    let apiError: string | null = null;
 
     try {
       const response = await fetch("/api/estimate", {
@@ -114,20 +112,16 @@ if (form instanceof HTMLFormElement && card) {
         return;
       }
 
-      const apiError = await readApiError(response);
-      if (response.status === 400 && apiError) {
-        showApiError(apiError);
-        return;
-      }
-      showFailure();
+      apiError = response.status === 400 ? await readApiError(response) : null;
+      if (!apiError) showFailure();
     } catch {
       showFailure();
     } finally {
       submitting = false;
-      submitButtons.forEach((button) => {
-        button.disabled = false;
-      });
+      setFormLocked(false);
     }
+
+    if (apiError) showApiError(apiError);
   });
 
   retryBtn?.addEventListener("click", () => {
@@ -160,6 +154,23 @@ if (form instanceof HTMLFormElement && card) {
       }
     }
   });
+
+  function setFormLocked(locked: boolean): void {
+    form.querySelectorAll("input, textarea, select, button").forEach((control) => {
+      if (
+        control instanceof HTMLInputElement ||
+        control instanceof HTMLTextAreaElement ||
+        control instanceof HTMLSelectElement ||
+        control instanceof HTMLButtonElement
+      ) {
+        control.disabled = locked;
+      }
+    });
+    if (!locked) {
+      const back = form.querySelector<HTMLButtonElement>(`[data-step="${currentStep()}"] [data-back]`);
+      if (back) back.disabled = currentStep() === 1;
+    }
+  }
 
   function currentStep(): number {
     const active = form.querySelector("[data-step].is-active");

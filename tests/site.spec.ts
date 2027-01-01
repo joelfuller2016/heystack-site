@@ -199,6 +199,34 @@ test("a second submit cannot replace a successful confirmation", async ({ page }
   expect(calls).toBe(1);
 });
 
+test("a pending submit locks the form until the response arrives", async ({ page }) => {
+  let release: (() => void) | undefined;
+  const held = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route("**/api/estimate", async (route) => {
+    await held;
+    await route.fulfill({
+      status: 202,
+      contentType: "application/json",
+      body: JSON.stringify({ ok: true, accepted: true }),
+    });
+  });
+  await page.goto("/");
+  await page.locator("#estimate").scrollIntoViewIfNeeded();
+  await fillStep1(page);
+  await fillStep2(page);
+  await page.locator("#name").fill("Dana Rivera");
+  await page.locator("#email").fill("dana@example.com");
+  await page.getByRole("button", { name: "Send request" }).click();
+  await expect(page.locator("#name")).toBeDisabled();
+  await expect(page.locator('[data-step="3"] [data-back]')).toBeDisabled();
+  await page.locator("#name").fill("Edited while sending", { force: true });
+  await expect(page.locator("#name")).toHaveValue("Dana Rivera");
+  release?.();
+  await expect(page.getByRole("heading", { name: "Found it. Your request is in." })).toBeVisible();
+});
+
 test("confirmation appears only after a real 202", async ({ page }) => {
   await page.route("**/api/estimate", async (route) => {
     await route.fulfill({
