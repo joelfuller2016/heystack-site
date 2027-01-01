@@ -322,9 +322,27 @@ test("pointercancel after crossing the reveal threshold completes the reveal", a
   await page.mouse.move(x + 80, y, { steps: 6 });
   await expect.poll(async () => page.locator("#hero").evaluate((el) => Number.parseFloat(getComputedStyle(el).getPropertyValue("--pull")))).toBeGreaterThanOrEqual(0.4);
   await canvas.dispatchEvent("pointercancel", { clientX: x + 80, clientY: y, pointerId: 1, bubbles: true });
-  await page.mouse.up();
   await expect(page.locator("#reveal-toggle")).toHaveText("Reset");
   await expect.poll(async () => page.locator("#hero").evaluate((el) => Number.parseFloat(getComputedStyle(el).getPropertyValue("--pull")))).toBeGreaterThan(0.98);
+  await page.mouse.up();
+});
+
+test("pointercancel on a press does not reveal the hero", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  await expect(page.locator("#filaments")).toBeVisible();
+  await page.waitForTimeout(1600);
+  const canvas = page.locator("#filaments");
+  const box = await canvas.boundingBox();
+  expect(box).toBeTruthy();
+  const x = (box?.x ?? 0) + (box?.width ?? 0) * 0.72;
+  const y = (box?.y ?? 0) + (box?.height ?? 0) * 0.52;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await canvas.dispatchEvent("pointercancel", { clientX: x, clientY: y, pointerId: 1, bubbles: true });
+  await expect(page.locator("#reveal-toggle")).toHaveText("Reveal the build");
+  await expect.poll(async () => page.locator("#hero").evaluate((el) => Number.parseFloat(getComputedStyle(el).getPropertyValue("--pull")))).toBeLessThan(0.4);
+  await page.mouse.up();
 });
 
 test("a short hero drag springs back below the reveal threshold", async ({ page }) => {
