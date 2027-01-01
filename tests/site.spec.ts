@@ -290,6 +290,41 @@ test("keyboard can reveal and reset the hero", async ({ page }) => {
   await expect(toggle).toHaveText("Reset");
 });
 
+test("hero pull dims the pearl, then a full reveal clears it", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  const art = page.locator(".hero-art img");
+  await expect.poll(async () => page.locator("#hero").evaluate((el) => Number.parseFloat(getComputedStyle(el).getPropertyValue("--pull")))).toBeLessThan(0.4);
+  const before = await art.evaluate((img) => getComputedStyle(img).filter);
+  const beforeBrightness = Number.parseFloat(before.match(/brightness\(([0-9.]+)\)/)?.[1] ?? "1");
+  expect(beforeBrightness).toBeLessThan(0.7);
+
+  await page.getByRole("button", { name: "Reveal the build" }).click();
+  await expect(page.locator("#reveal-toggle")).toHaveText("Reset");
+  await expect.poll(async () => page.locator("#hero").evaluate((el) => Number.parseFloat(getComputedStyle(el).getPropertyValue("--pull")))).toBeGreaterThan(0.98);
+  const after = await art.evaluate((img) => getComputedStyle(img).filter);
+  const afterBrightness = after === "none" ? 1 : Number.parseFloat(after.match(/brightness\(([0-9.]+)\)/)?.[1] ?? "0");
+  expect(afterBrightness).toBeGreaterThan(0.98);
+});
+
+test("a short hero drag springs back below the reveal threshold", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  await expect(page.locator("#filaments")).toBeVisible();
+  await page.waitForTimeout(1600);
+  const canvas = page.locator("#filaments");
+  const box = await canvas.boundingBox();
+  expect(box).toBeTruthy();
+  const x = (box?.x ?? 0) + (box?.width ?? 0) * 0.72;
+  const y = (box?.y ?? 0) + (box?.height ?? 0) * 0.52;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 18, y, { steps: 4 });
+  await page.mouse.up();
+  await expect(page.locator("#reveal-toggle")).toHaveText("Reveal the build");
+  await expect.poll(async () => page.locator("#hero").evaluate((el) => Number.parseFloat(getComputedStyle(el).getPropertyValue("--pull")))).toBeLessThan(0.4);
+});
+
 test("phone sticky bar leaves the how-we-work steps clear", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");

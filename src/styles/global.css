@@ -287,6 +287,7 @@ h2 {
 }
 
 .hero {
+  --pull: 0;
   position: relative;
   min-height: min(900px, 100svh);
   overflow: hidden;
@@ -305,6 +306,7 @@ h2 {
   object-fit: cover;
   object-position: 70% 50%;
   max-width: none;
+  filter: brightness(calc(0.3 + var(--pull, 0) * 0.7));
 }
 
 .hero-shade {
@@ -322,9 +324,83 @@ h2 {
   inset: 0;
   width: 100%;
   height: 100%;
-  z-index: 2;
+  z-index: 3;
   touch-action: pan-y;
   cursor: grab;
+}
+
+.pearl-dim,
+.pearl-glint,
+.pearl-bloom,
+.needle,
+.pearl-shimmer {
+  position: absolute;
+  left: 72%;
+  top: 52%;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.pearl-dim {
+  width: 168px;
+  height: 220px;
+  margin: -110px 0 0 -84px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(5, 5, 7, 0.72), rgba(5, 5, 7, 0.2) 62%, transparent 74%);
+  opacity: calc(1 - var(--pull, 0));
+}
+
+.pearl-glint {
+  z-index: 4;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border-radius: 50%;
+  background: #f4efe4;
+  box-shadow: 0 0 16px 4px rgba(232, 201, 138, 0.55);
+  opacity: calc(0.45 + var(--pull, 0) * 0.4);
+}
+
+.pearl-bloom,
+.needle,
+.pearl-shimmer {
+  z-index: 4;
+}
+
+.pearl-bloom {
+  width: 180px;
+  height: 180px;
+  margin: -90px 0 0 -90px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.28), rgba(182, 156, 255, 0.16) 38%, transparent 68%);
+  opacity: var(--pull, 0);
+}
+
+.needle {
+  width: 2px;
+  height: 168px;
+  margin: -84px 0 0 -1px;
+  background: linear-gradient(180deg, transparent, #f7f4ee 18%, #d7ecff 50%, #f7f4ee 82%, transparent);
+  clip-path: inset(0 0 calc((1 - var(--pull, 0)) * 100%) 0);
+  opacity: calc(0.15 + var(--pull, 0) * 0.85);
+}
+
+.pearl-shimmer {
+  width: 120px;
+  height: 120px;
+  margin: -60px 0 0 -60px;
+  border-radius: 50%;
+  opacity: 0;
+  background: linear-gradient(115deg, transparent 35%, rgba(240, 215, 162, 0.85), transparent 65%);
+}
+
+.hero.is-shimmer .pearl-shimmer {
+  animation: pearl-shimmer 420ms ease-out 1;
+}
+
+@keyframes pearl-shimmer {
+  from { opacity: 0.9; transform: translateX(-18px); }
+  to { opacity: 0; transform: translateX(18px); }
 }
 
 .hero.is-revealed #filaments {
@@ -1003,6 +1079,15 @@ legend {
     object-position: center bottom;
   }
 
+  .pearl-dim,
+  .pearl-glint,
+  .pearl-bloom,
+  .needle,
+  .pearl-shimmer {
+    left: 50%;
+    top: 66%;
+  }
+
   .hero-shade {
     background: linear-gradient(180deg, rgba(5, 5, 7, 0.62), transparent 42%, transparent 72%, var(--bg));
   }
@@ -1136,6 +1221,24 @@ legend {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .hero-art img {
+    filter: none;
+  }
+
+  .pearl-dim,
+  .pearl-shimmer {
+    opacity: 0;
+  }
+
+  .pearl-bloom,
+  .needle {
+    opacity: 1;
+  }
+
+  .needle {
+    clip-path: inset(0);
+  }
+
   #filaments,
   .ring,
   .reveal-toggle {

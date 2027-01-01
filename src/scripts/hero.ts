@@ -6,6 +6,7 @@ type Strand = {
   points: Point[];
   gold: string;
   width: number;
+  veil: boolean;
 };
 
 type Speck = {
@@ -43,7 +44,16 @@ if (canvas instanceof HTMLCanvasElement && hero && toggle instanceof HTMLButtonE
   let dragging = false;
   let dragStartX = 0;
   let dragStartY = 0;
+  let dragBase = 0;
   let dragAxis: "none" | "x" | "y" = "none";
+  let animFrom = 0;
+  let animTo = 0;
+  let animStart = 0;
+  let animating = false;
+  let driftUntil = 0;
+  let shimmerTimer = 0;
+  const animMs = 820;
+  const completeAt = 0.4;
 
   const golds = ["#E8C98A", "#CDB27A", "#F0D7A2", "#B8945A"];
 
@@ -56,6 +66,14 @@ if (canvas instanceof HTMLCanvasElement && hero && toggle instanceof HTMLButtonE
     const phone = window.innerWidth <= 640;
     pearlX = canvas.clientWidth * (phone ? 0.5 : 0.72);
     pearlY = canvas.clientHeight * (phone ? 0.66 : 0.52);
+  }
+
+  function pearlRadius(): number {
+    return window.innerWidth <= 640 ? 44 : 56;
+  }
+
+  function syncPull(): void {
+    hero.style.setProperty("--pull", pull.toFixed(3));
   }
 
   function resize(): void {
@@ -290,8 +308,10 @@ if (canvas instanceof HTMLCanvasElement && hero && toggle instanceof HTMLButtonE
         points,
         gold: golds[strands.length % golds.length] ?? golds[0],
         width: 0.7 + (strands.length % 4) * 0.22,
+        veil: false,
       });
     }
+    seedVeil();
     const cap = particleCount();
     if (strands.length === 0) return;
     for (let i = 0; i < cap; i += 1) {
@@ -305,15 +325,83 @@ if (canvas instanceof HTMLCanvasElement && hero && toggle instanceof HTMLButtonE
     }
   }
 
+  function swirlDir(): Point {
+    const radius = pearlRadius() * 1.7;
+    const sample = flowAt(pearlX + radius, pearlY);
+    if (Math.hypot(sample.x, sample.y) > 0.2) return sample;
+    return { x: 0.38, y: -0.92 };
+  }
+
+  function seedVeil(): void {
+    const radius = pearlRadius() * 1.5;
+    const swirl = swirlDir();
+    const spin = Math.atan2(swirl.y, swirl.x);
+    const phone = window.innerWidth <= 640;
+    const crossings = phone ? 54 : 78;
+    for (let i = 0; i < crossings; i += 1) {
+      const angle = spin + (i / crossings) * Math.PI + (hash(i, 1.7) - 0.5) * 0.35;
+      const reach = radius * (0.72 + hash(i, 4.2) * 0.28);
+      const bow = radius * (0.22 + hash(i, 8.1) * 0.28);
+      const dir = { x: Math.cos(angle), y: Math.sin(angle) };
+      const normal = { x: -dir.y, y: dir.x };
+      const points: Point[] = [];
+      for (let step = 0; step <= 20; step += 1) {
+        const t = step / 20;
+        const along = (t - 0.5) * reach * 2;
+        const curve = Math.sin(t * Math.PI) * bow;
+        points.push({
+          x: pearlX + dir.x * along + normal.x * curve,
+          y: pearlY + dir.y * along + normal.y * curve,
+        });
+      }
+      strands.push({
+        points,
+        gold: golds[i % golds.length] ?? golds[0],
+        width: 0.7 + (i % 4) * 0.16,
+        veil: true,
+      });
+    }
+    const spirals = phone ? 28 : 40;
+    for (let i = 0; i < spirals; i += 1) {
+      const points: Point[] = [];
+      const start = spin + (i / spirals) * Math.PI * 2;
+      const reach = radius * (0.85 + hash(i, 3.3) * 0.15);
+      for (let step = 0; step <= 22; step += 1) {
+        const t = step / 22;
+        const angle = start + t * 2.8;
+        const dist = reach * (1 - t * 0.9);
+        points.push({
+          x: pearlX + Math.cos(angle) * dist,
+          y: pearlY + Math.sin(angle) * dist * 0.92,
+        });
+      }
+      strands.push({
+        points,
+        gold: golds[(i + 2) % golds.length] ?? golds[0],
+        width: 0.65 + (i % 3) * 0.18,
+        veil: true,
+      });
+    }
+  }
+
   function parted(point: Point): Point {
     const dx = point.x - pearlX;
     const dy = point.y - pearlY;
-    const dist = Math.hypot(dx, dy) || 1;
-    const push = pull * (36 + Math.min(dist, 280) * 0.55);
-    const side = dx >= 0 ? 1 : -1;
+    const dist = Math.hypot(dx, dy) || 0.001;
+    const radius = pearlRadius();
+    const reach = radius * 2.6;
+    const influence = Math.max(0, 1 - dist / reach);
+    const eased = influence * influence;
+    const target = dist + pull * eased * (radius * 0.95 + 12);
+    const sweep = pull * eased * 0.9;
+    const cos = Math.cos(sweep);
+    const sin = Math.sin(sweep);
+    const rx = (dx / dist) * target;
+    const ry = (dy / dist) * target;
+    const drift = performance.now() < driftUntil ? Math.sin(performance.now() / 640) * 2.2 * pull * eased : 0;
     return {
-      x: point.x + (dx / dist) * push + side * pull * 28,
-      y: point.y + (dy / dist) * push * 0.82 + pull * 10,
+      x: pearlX + rx * cos - ry * sin + drift,
+      y: pearlY + rx * sin + ry * cos + drift * 0.45,
     };
   }
 
@@ -334,25 +422,38 @@ if (canvas instanceof HTMLCanvasElement && hero && toggle instanceof HTMLButtonE
     hero.classList.toggle("is-revealed", revealed);
   }
 
-  function reveal(via: "gesture" | "toggle" | "auto", amount = 1): void {
+  function animateTo(amount: number): void {
+    animFrom = pull;
+    animTo = amount;
+    animStart = performance.now();
+    animating = true;
     targetPull = amount;
-    if (amount >= 0.92) {
-      revealed = true;
-    }
+    startLoop();
+  }
+
+  function shimmer(): void {
+    hero.classList.remove("is-shimmer");
+    void hero.offsetWidth;
+    hero.classList.add("is-shimmer");
+    window.clearTimeout(shimmerTimer);
+    shimmerTimer = window.setTimeout(() => hero.classList.remove("is-shimmer"), 460);
+  }
+
+  function reveal(via: "gesture" | "toggle" | "auto", amount = 1): void {
+    if (amount >= 0.92) revealed = true;
     setToggle();
+    animateTo(amount);
     // The idle partial reveal is not a visitor action. hero_reveal fires only
     // for a drag, tap, or the Reveal toggle.
     if (via !== "auto") {
       track("hero_reveal", { via });
     }
-    startLoop();
   }
 
   function reset(): void {
     revealed = false;
-    targetPull = 0;
     setToggle();
-    startLoop();
+    animateTo(0);
   }
 
   function draw(): void {
@@ -361,7 +462,6 @@ if (canvas instanceof HTMLCanvasElement && hero && toggle instanceof HTMLButtonE
     const h = canvas.clientHeight;
     ctx.clearRect(0, 0, w, h);
     const cover = 1 - pull;
-    if (cover <= 0.02) return;
 
     ctx.save();
     ctx.globalCompositeOperation = "lighter";
@@ -372,8 +472,9 @@ if (canvas instanceof HTMLCanvasElement && hero && toggle instanceof HTMLButtonE
       if (!first) continue;
       ctx.beginPath();
       ctx.strokeStyle = strand.gold;
-      ctx.globalAlpha = 0.12 + cover * 0.42;
-      ctx.lineWidth = strand.width;
+      const veilFade = strand.veil ? 1 - pull * 0.78 : 1;
+      ctx.globalAlpha = (0.18 + cover * 0.52) * veilFade;
+      ctx.lineWidth = strand.width + cover * 0.28;
       const start = parted(first);
       ctx.moveTo(start.x, start.y);
       for (let i = 1; i < strand.points.length; i += 1) {
@@ -388,7 +489,7 @@ if (canvas instanceof HTMLCanvasElement && hero && toggle instanceof HTMLButtonE
       const strand = strands[speck.strand];
       if (!strand) continue;
       const point = parted(pointOn(strand, speck.t));
-      ctx.globalAlpha = 0.28 + cover * 0.5;
+      ctx.globalAlpha = (0.2 + cover * 0.5) * (strand.veil ? 1 - pull * 0.7 : 1);
       ctx.fillStyle = speck.gold;
       ctx.beginPath();
       ctx.arc(point.x, point.y, speck.size, 0, Math.PI * 2);
@@ -399,10 +500,23 @@ if (canvas instanceof HTMLCanvasElement && hero && toggle instanceof HTMLButtonE
 
   function tick(): void {
     if (!running) return;
-    pull += (targetPull - pull) * 0.08;
-    if (Math.abs(targetPull - pull) < 0.002) pull = targetPull;
+    if (!dragging && animating) {
+      const t = Math.min(1, (performance.now() - animStart) / animMs);
+      const eased = 1 - (1 - t) ** 3;
+      pull = animFrom + (animTo - animFrom) * eased;
+      if (t >= 1) {
+        pull = animTo;
+        animating = false;
+        if (animTo >= 0.99) {
+          driftUntil = performance.now() + 1400;
+          shimmer();
+        }
+      }
+    }
+    syncPull();
     draw();
-    if (pull === targetPull && !dragging) {
+    const drifting = performance.now() < driftUntil;
+    if (!dragging && !animating && !drifting && pull === targetPull) {
       stopLoop();
       return;
     }
@@ -426,6 +540,8 @@ if (canvas instanceof HTMLCanvasElement && hero && toggle instanceof HTMLButtonE
     revealed = true;
     pull = 1;
     targetPull = 1;
+    animating = false;
+    syncPull();
     setToggle();
   }
 
@@ -436,6 +552,7 @@ if (canvas instanceof HTMLCanvasElement && hero && toggle instanceof HTMLButtonE
     }
     canvas.style.display = "block";
     resize();
+    syncPull();
     draw();
     startLoop();
     const art = document.querySelector(".hero-art img");
@@ -451,7 +568,7 @@ if (canvas instanceof HTMLCanvasElement && hero && toggle instanceof HTMLButtonE
     }
     window.setTimeout(() => {
       if (!revealed && targetPull < 0.2) {
-        reveal("auto", 0.42);
+        reveal("auto", 0.3);
       }
     }, 700);
   }
@@ -490,6 +607,8 @@ if (canvas instanceof HTMLCanvasElement && hero && toggle instanceof HTMLButtonE
     dragAxis = "none";
     dragStartX = event.clientX;
     dragStartY = event.clientY;
+    dragBase = pull;
+    animating = false;
     canvas.setPointerCapture(event.pointerId);
   });
 
@@ -501,12 +620,10 @@ if (canvas instanceof HTMLCanvasElement && hero && toggle instanceof HTMLButtonE
       dragAxis = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
     }
     if (dragAxis === "x") {
-      const next = Math.min(1, Math.max(0, targetPull + Math.abs(dx) / 280));
-      targetPull = next;
-      if (next > 0.55) {
-        revealed = next >= 0.92;
-        setToggle();
-      }
+      pull = Math.min(1, Math.max(0, dragBase + Math.abs(dx) / 280));
+      targetPull = pull;
+      syncPull();
+      draw();
       startLoop();
     }
   });
@@ -516,8 +633,11 @@ if (canvas instanceof HTMLCanvasElement && hero && toggle instanceof HTMLButtonE
     const dx = event.clientX - dragStartX;
     const dy = event.clientY - dragStartY;
     const dist = Math.hypot(dx, dy);
-    if (dragAxis === "x" || dist < 8) {
+    if (dist < 8) {
       reveal("gesture", 1);
+    } else if (dragAxis === "x") {
+      if (pull >= completeAt) reveal("gesture", 1);
+      else animateTo(dragBase);
     }
     dragging = false;
     dragAxis = "none";
@@ -525,6 +645,7 @@ if (canvas instanceof HTMLCanvasElement && hero && toggle instanceof HTMLButtonE
 
   canvas.addEventListener("pointerup", endPointer);
   canvas.addEventListener("pointercancel", () => {
+    if (dragging) animateTo(dragBase);
     dragging = false;
     dragAxis = "none";
   });
@@ -557,6 +678,8 @@ if (canvas instanceof HTMLCanvasElement && hero && toggle instanceof HTMLButtonE
       revealed = false;
       pull = 0;
       targetPull = 0;
+      animating = false;
+      syncPull();
       setToggle();
       boot();
     }
