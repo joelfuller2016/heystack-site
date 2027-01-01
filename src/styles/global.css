@@ -924,16 +924,46 @@ legend {
   html.js .links {
     display: none;
     position: absolute;
-    top: calc(100% - 8px);
-    right: var(--gutter);
-    left: var(--gutter);
+    top: 100%;
+    right: 0;
+    left: 0;
+    z-index: 2;
     flex-direction: column;
-    border-radius: 18px;
-    padding: 10px;
+    gap: 4px;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    border-radius: 0;
+    padding: 12px var(--gutter) 18px;
+    background: #0b0b0f;
   }
 
   html.js .nav.is-open .links {
     display: flex;
+  }
+
+  .menu-scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 5;
+    border: 0;
+    padding: 0;
+    background: rgba(5, 5, 7, 0.72);
+  }
+
+  .menu-scrim[hidden] {
+    display: none;
+  }
+
+  body.menu-open {
+    overflow: hidden;
+  }
+
+  body.menu-open .hero {
+    overflow: visible;
+  }
+
+  body.menu-open .nav {
+    z-index: 6;
   }
 
   .svcs {

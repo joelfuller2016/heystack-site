@@ -4,12 +4,15 @@ document.documentElement.classList.add("js");
 
 const menuToggle = document.getElementById("menu-toggle");
 const siteMenu = document.getElementById("site-menu");
+const menuScrim = document.getElementById("menu-scrim");
 const nav = menuToggle?.closest(".nav");
 
 function setMenu(open: boolean): void {
   if (!(menuToggle instanceof HTMLButtonElement) || !nav) return;
   menuToggle.setAttribute("aria-expanded", open ? "true" : "false");
   nav.classList.toggle("is-open", open);
+  document.body.classList.toggle("menu-open", open);
+  if (menuScrim) menuScrim.hidden = !open;
   if (open) {
     const first = siteMenu?.querySelector("a");
     if (first instanceof HTMLElement) first.focus();
@@ -20,6 +23,11 @@ menuToggle?.addEventListener("click", () => {
   const open = menuToggle.getAttribute("aria-expanded") !== "true";
   setMenu(open);
   if (!open && menuToggle instanceof HTMLButtonElement) menuToggle.focus();
+});
+
+menuScrim?.addEventListener("click", () => {
+  setMenu(false);
+  if (menuToggle instanceof HTMLButtonElement) menuToggle.focus();
 });
 
 siteMenu?.querySelectorAll("a").forEach((link) => {

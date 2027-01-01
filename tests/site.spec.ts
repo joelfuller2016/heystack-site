@@ -451,7 +451,7 @@ test("name field describes its error", async ({ page }) => {
 test("phone menu opens, closes on Escape, and returns focus", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
-  const toggle = page.getByRole("button", { name: "Menu" });
+  const toggle = page.getByRole("button", { name: "Menu", exact: true });
   await expect(toggle).toHaveAttribute("aria-expanded", "false");
   await toggle.click();
   await expect(toggle).toHaveAttribute("aria-expanded", "true");
@@ -459,6 +459,20 @@ test("phone menu opens, closes on Escape, and returns focus", async ({ page }) =
   await page.keyboard.press("Escape");
   await expect(toggle).toHaveAttribute("aria-expanded", "false");
   await expect(toggle).toBeFocused();
+});
+
+test("open phone menu is opaque and locks body scroll", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Menu", exact: true }).click();
+  const panel = page.locator("#site-menu");
+  await expect(panel).toBeVisible();
+  const background = await panel.evaluate((el) => getComputedStyle(el).backgroundColor);
+  expect(background).toBe("rgb(11, 11, 15)");
+  await expect(page.locator("body")).toHaveCSS("overflow", "hidden");
+  await page.locator("#menu-scrim").click();
+  await expect(page.getByRole("button", { name: "Menu", exact: true })).toHaveAttribute("aria-expanded", "false");
+  await expect(page.locator("body")).not.toHaveCSS("overflow", "hidden");
 });
 
 test("axe has zero violations on the home page", async ({ page }) => {
