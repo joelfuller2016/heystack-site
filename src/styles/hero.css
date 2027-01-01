@@ -287,7 +287,15 @@
   }
 
   .hero-print::after {
-    background: linear-gradient(180deg, var(--bg), transparent 18%, transparent 63%, var(--bg) 100%) top / 100% 100cqh no-repeat;
+    content: none;
+  }
+
+  .hero-frame::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(180deg, var(--bg), transparent 18%, transparent 63%, var(--bg));
   }
 
   .find-tag { left: calc(var(--eye-x) + 8px); }
