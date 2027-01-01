@@ -133,6 +133,14 @@
   line-height: 1.5;
 }
 
+.find-details {
+  padding-inline-start: 1.2em;
+}
+
+.find-details li + li {
+  margin-top: 10px;
+}
+
 .find-description b {
   display: block;
   margin-bottom: 2px;

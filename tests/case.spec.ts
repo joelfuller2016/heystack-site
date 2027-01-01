@@ -300,7 +300,11 @@ test("the KanbanFlow disclosure is keyboard reachable and records one event per 
   await page.keyboard.press("Enter");
   await expect(toggle).toHaveAttribute("aria-expanded", "true");
   await expect(details).toBeVisible();
-  expect((await details.innerText()).trim().length).toBeGreaterThan(10);
+  await expect(details.getByRole("listitem")).toHaveText([
+    /queue cards.*AI coding bots.*your own PCs/,
+    /Git worktrees.*pull requests.*owner must approve each deployment/,
+    /Fleet view.*each PC.*each bot/,
+  ]);
   expect(await metrics(page, "kanbanflow_card_click")).toHaveLength(1);
   await page.keyboard.press("Space");
   await expect(toggle).toHaveAttribute("aria-expanded", "false");
@@ -335,7 +339,7 @@ test("a short phone viewport places the needle when the first slot comes into vi
 test.describe("without JavaScript", () => {
   test.use({ javaScriptEnabled: false, viewport: { width: 360, height: 640 } });
 
-  test("the compact nav, private-board description and estimate destination remain usable", async ({ page }) => {
+  test("the compact nav, KanbanFlow details and estimate destination remain usable", async ({ page }) => {
     await page.goto("/");
     const links = page.locator("#site-menu");
     await expect(links.getByRole("link")).toHaveCount(4);
