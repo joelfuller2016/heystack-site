@@ -14,7 +14,7 @@ Direction C "Pull": the visitor pulls gold filaments back to reveal an iridescen
 
 ## Constraints
 - No invented clients, stats, or testimonials.
-- Placeholder copy is marked TODO-JOEL.
+- Unconfirmed copy stays out of the UI. TODO-JOEL notes live in HTML comments and the README.
 - Estimate delivery stays off until Joel approves a destination.
 - First-party metrics only.
 

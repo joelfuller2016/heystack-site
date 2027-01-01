@@ -79,10 +79,12 @@ TODO-JOEL: after Joel approves a destination, add Cloudflare Email Routing (or a
 
 ## TODO-JOEL
 
-- Confirm the reply-time promise (“Reply within 1 business day”).
-- Confirm budget ranges on the estimate form.
-- Confirm public inboxes (`quotes@heystack.studio`, `hello@heystack.studio`).
-- Add real case studies. The case-studies section is a marked placeholder. No clients, stats, or testimonials are invented.
+These notes stay out of the rendered page. HTML comments mark the same items in the source.
+
+- Confirm the reply-time promise before showing “Reply within 1 business day”.
+- Confirm budget ranges on the estimate form. The select stays, with a neutral label.
+- Confirm public inboxes (`quotes@heystack.studio`, `hello@heystack.studio`) before showing them.
+- Add real case studies, then set `PUBLIC_SHOW_CASE_STUDIES=true`. The section stays off by default. No clients, stats, or testimonials are invented.
 - Approve the estimate delivery destination, then wire Cloudflare Email Routing.
 - Confirm KanbanFlow wording if the public description should change.
 

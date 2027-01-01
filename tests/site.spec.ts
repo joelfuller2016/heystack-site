@@ -11,6 +11,18 @@ async function fillStep2(page: import("@playwright/test").Page) {
   await page.getByRole("button", { name: "Next: contact" }).click();
 }
 
+test("rendered page has no TODO-JOEL or PLACEHOLDER text", async ({ page }) => {
+  await page.goto("/");
+  const text = await page.locator("body").innerText();
+  expect(text).not.toContain("TODO-JOEL");
+  expect(text).not.toContain("PLACEHOLDER");
+  expect(text).not.toContain("Placeholder");
+  await expect(page.locator("#cases")).toHaveCount(0);
+  await expect(page.getByText("Reply within 1 business day")).toHaveCount(0);
+  await expect(page.getByText("quotes@heystack.studio")).toHaveCount(0);
+  await expect(page.getByText("hello@heystack.studio")).toHaveCount(0);
+});
+
 test("form validation shows inline errors and keeps the visitor on the step", async ({ page }) => {
   await page.goto("/");
   await page.locator("#estimate").scrollIntoViewIfNeeded();

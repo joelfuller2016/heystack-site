@@ -17,14 +17,8 @@ const services = [
       <p class="sub">Three short steps. A person reads every request.</p>
       <ul class="qpromise">
         <li>Free estimate, no obligation</li>
-        <li>
-          Reply within 1 business day
-          <span class="todo-joel">TODO-JOEL: confirm reply time</span>
-        </li>
-        <li>
-          Prefer email? quotes@heystack.studio
-          <span class="todo-joel">TODO-JOEL: confirm public inbox</span>
-        </li>
+        <!-- TODO-JOEL: confirm reply time before showing a reply-time promise -->
+        <!-- TODO-JOEL: confirm public inbox quotes@heystack.studio before showing it -->
       </ul>
     </div>
 
@@ -69,8 +63,8 @@ const services = [
           <p class="err" id="err-description" role="alert"></p>
           <label class="fl" for="budget">
             Rough budget <span class="opt">(optional)</span>
-            <span class="todo-joel">TODO-JOEL: confirm budget ranges</span>
           </label>
+          <!-- TODO-JOEL: confirm budget ranges before treating these options as final -->
           <select id="budget" name="budget">
             <option value="">No range selected</option>
             <option>Under $5k</option>
@@ -102,10 +96,7 @@ const services = [
             <input id="website" name="website" type="text" tabindex="-1" autocomplete="off" />
           </div>
 
-          <p class="qmeta" style="margin-top: 18px">
-            Reply within 1 business day
-            <span class="todo-joel">TODO-JOEL: confirm reply time</span>
-          </p>
+          <!-- TODO-JOEL: confirm reply time before showing a reply-time promise -->
           <div class="qnav">
             <button class="qback js-only" type="button" data-back="true">Back</button>
             <button class="qbtn" type="submit">Send request</button>
@@ -122,8 +113,7 @@ const services = [
         <h3 class="qh" tabindex="-1">Found it. Your request is in.</h3>
         <p>
           We'll reply with questions or a first estimate.
-          Reply within 1 business day
-          <span class="todo-joel">TODO-JOEL: confirm reply time</span>
+          <!-- TODO-JOEL: confirm reply time before showing a reply-time promise -->
         </p>
       </div>
 

@@ -12,6 +12,7 @@ import StickyCta from "../components/StickyCta.astro";
 const title = "Heystack · Software, AI and IT services";
 const description =
   "Heystack builds custom .NET and AI software, Azure cloud and DevOps, systems integrations, and IT consulting. Pull back the noise and request a free estimate.";
+const showCaseStudies = import.meta.env.PUBLIC_SHOW_CASE_STUDIES === "true";
 ---
 
 <Base title={title} description={description}>
@@ -21,15 +22,12 @@ const description =
     <WhatWeBuild />
     <HowWeWork />
     <WorkWeveBuilt />
-    <CaseStudies />
+    {showCaseStudies && <CaseStudies />}
     <Estimate />
   </main>
   <footer class="foot">
     <span class="logo">Hey<span class="grad">stack</span></span>
-    <span>
-      hello@heystack.studio
-      <span class="todo-joel">TODO-JOEL: confirm public inbox</span>
-    </span>
+    <!-- TODO-JOEL: confirm public inbox hello@heystack.studio before showing it -->
     <span>© 2027 Heystack</span>
   </footer>
   <StickyCta />
