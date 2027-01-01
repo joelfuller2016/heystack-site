@@ -19,6 +19,12 @@ async function capture(viewport, prefix) {
 
   await page.locator("#estimate").scrollIntoViewIfNeeded();
   await page.waitForTimeout(300);
+  const formOpen = (await page.locator("#estimate-form").count()) > 0;
+  if (!formOpen) {
+    await shot(page, `${prefix}-estimate`);
+    await page.close();
+    return;
+  }
   await shot(page, `${prefix}-estimate-step1`);
 
   await page.getByRole("button", { name: "Next: your project" }).click();
