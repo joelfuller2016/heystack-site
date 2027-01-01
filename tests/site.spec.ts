@@ -259,7 +259,8 @@ test("phone sticky bar leaves the how-we-work steps clear", async ({ page }) => 
   await page.locator("#how .steps li").last().evaluate((step) => step.scrollIntoView({ block: "end", behavior: "instant" }));
   const bar = page.locator("#sticky-cta");
   await expect(bar).toBeVisible();
-  await expect(bar.getByRole("link")).toHaveAttribute("href", "#estimate");
+  // The default build has estimates closed, so the sticky bar links to the finds.
+  await expect(bar.getByRole("link")).toHaveAttribute("href", "#finds");
   const clear = await page.evaluate(() => {
     const sticky = document.getElementById("sticky-cta");
     const last = document.querySelector("#how .steps li:last-child");

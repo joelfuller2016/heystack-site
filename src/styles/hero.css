@@ -298,8 +298,14 @@
     background: linear-gradient(180deg, var(--bg), transparent 18%, transparent 63%, var(--bg));
   }
 
-  .find-tag { left: calc(var(--eye-x) + 8px); }
-  .find-tag::before { width: 10px; }
+  /* Sit below and to the right of the glint so the tag does not cover its rays. */
+  .find-tag {
+    top: calc(var(--eye-y) + 44px);
+    left: auto;
+    right: 12px;
+    transform: none;
+  }
+  .find-tag::before { display: none; }
   .find-tag > span { padding: 8px 10px; }
 
   .hunt-hint {
