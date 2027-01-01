@@ -10,12 +10,12 @@ const services = [
 ];
 ---
 
-<section class="quote" id="estimate" aria-labelledby="h-est">
+<section class="quote" id="estimate" tabindex="-1" aria-labelledby="h-est">
   <div class="wrap qgrid">
     <div>
       <p class="kick">{estimatesOpen ? "Free estimate" : "Estimates"}</p>
-      <h2 id="h-est" tabindex="-1">{estimatesOpen ? <>Tell us what you're <em class="grad">looking for.</em></> : <>Estimates <em class="grad">opening soon.</em></>}</h2>
-      <p class="sub">{estimatesOpen ? "Three short steps. A person reads every request." : "The estimate request form is not open yet. Nothing on this page sends a request."}</p>
+      <h2 id="h-est" tabindex="-1">What are you <em class="grad">hunting for?</em></h2>
+      <p class="lede">{estimatesOpen ? "Three short steps. A person reads every request." : "We’ll help you find the needle, or tell you honestly that you already have it."}</p>
       {estimatesOpen && (
         <ul class="qpromise">
           <li>Free estimate, no obligation</li>
@@ -28,6 +28,7 @@ const services = [
     <div class="qcard" id="estimate-card">
       {!estimatesOpen && (
         <div class="qsoon">
+          <h3 class="qh">Estimates opening soon</h3>
           <p>When requests open, you can tell us what you're looking for right here.</p>
         </div>
       )}
@@ -64,7 +65,7 @@ const services = [
           <label class="fl" for="description">What's the problem or idea?</label>
           <textarea id="description" name="description" required minlength="10" maxlength="4000" rows="4" aria-describedby="desc-help err-description"></textarea>
           <div class="help" id="desc-help">
-            Two examples you can start from:
+            Describe what happens today, in your own words.
             <ul>
               <li>Our payroll export and scheduling app don't talk, so HR re-keys hours every Friday.</li>
               <li>We need a small internal dashboard on Azure that replaces a weekly spreadsheet.</li>
