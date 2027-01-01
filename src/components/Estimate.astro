@@ -14,7 +14,7 @@ const services = [
   <div class="wrap qgrid">
     <div>
       <p class="kick">{estimatesOpen ? "Free estimate" : "Estimates"}</p>
-      <h2 id="h-est">{estimatesOpen ? <>Tell us what you're <em class="grad">looking for.</em></> : <>Estimates <em class="grad">opening soon.</em></>}</h2>
+      <h2 id="h-est" tabindex="-1">{estimatesOpen ? <>Tell us what you're <em class="grad">looking for.</em></> : <>Estimates <em class="grad">opening soon.</em></>}</h2>
       <p class="sub">{estimatesOpen ? "Three short steps. A person reads every request." : "The estimate request form is not open yet. Nothing on this page sends a request."}</p>
       {estimatesOpen && (
         <ul class="qpromise">
@@ -28,8 +28,7 @@ const services = [
     <div class="qcard" id="estimate-card">
       {!estimatesOpen && (
         <div class="qsoon">
-          <h3 class="qh">Estimates opening soon</h3>
-          <p>Heystack is not taking estimate requests yet. Check back here when the form opens.</p>
+          <p>When requests open, you can tell us what you're looking for right here.</p>
         </div>
       )}
       {estimatesOpen && (

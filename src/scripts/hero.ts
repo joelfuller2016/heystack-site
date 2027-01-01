@@ -679,13 +679,14 @@ if (canvas instanceof HTMLCanvasElement && hero && toggle instanceof HTMLButtonE
     }
   });
 
-  function endPointer(event: PointerEvent): void {
+  function endPointer(event: PointerEvent, cancelled = false): void {
     if (!dragging) return;
     const dx = event.clientX - dragStartX;
     const dy = event.clientY - dragStartY;
     const dist = Math.hypot(dx, dy);
     if (dist < 8) {
-      reveal("gesture", 1);
+      if (cancelled) animateTo(resumeTarget);
+      else reveal("gesture", 1);
     } else if (dragAxis === "x") {
       if (pull >= completeAt) reveal("gesture", 1);
       else animateTo(resumeTarget);
@@ -697,10 +698,8 @@ if (canvas instanceof HTMLCanvasElement && hero && toggle instanceof HTMLButtonE
   }
 
   canvas.addEventListener("pointerup", endPointer);
-  canvas.addEventListener("pointercancel", () => {
-    if (dragging) animateTo(resumeTarget);
-    dragging = false;
-    dragAxis = "none";
+  canvas.addEventListener("pointercancel", (event) => {
+    endPointer(event, true);
   });
   canvas.addEventListener("lostpointercapture", (event) => {
     if (dragging) endPointer(event);
