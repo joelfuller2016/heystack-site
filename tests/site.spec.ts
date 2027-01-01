@@ -262,6 +262,26 @@ test("keyboard can reveal and reset the hero", async ({ page }) => {
   await expect(toggle).toHaveText("Reset");
 });
 
+test("phone sticky bar leaves the how-we-work steps clear", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.locator("#how .steps li").last().scrollIntoViewIfNeeded();
+  const bar = page.locator("#sticky-cta");
+  await expect(bar).toBeVisible();
+  await expect(page.locator("body")).toHaveClass(/has-sticky-cta/);
+  const clear = await page.evaluate(() => {
+    const sticky = document.getElementById("sticky-cta");
+    const last = document.querySelector("#how .steps li:last-child");
+    if (!sticky || !last) return false;
+    const barBox = sticky.getBoundingClientRect();
+    const pad = Number.parseFloat(getComputedStyle(document.body).paddingBottom);
+    window.scrollBy(0, barBox.height + 24);
+    const stepBox = last.getBoundingClientRect();
+    return pad >= barBox.height && stepBox.bottom <= barBox.top + 1;
+  });
+  expect(clear).toBe(true);
+});
+
 test("sticky estimate bar shows after the hero and hides on the estimate section", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");

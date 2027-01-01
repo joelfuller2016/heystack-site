@@ -18,6 +18,7 @@ if (sticky && hero && estimate) {
     const show = !heroVisible && !estimateVisible;
     sticky.classList.toggle("is-visible", show);
     sticky.toggleAttribute("hidden", !show);
+    document.body.classList.toggle("has-sticky-cta", show);
   };
 
   new IntersectionObserver(([entry]) => {

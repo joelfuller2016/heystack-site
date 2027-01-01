@@ -1017,6 +1017,10 @@ legend {
     display: inline;
   }
 
+  body.has-sticky-cta {
+    padding-bottom: 96px;
+  }
+
   .sticky-cta {
     display: block;
     position: fixed;
@@ -1027,6 +1031,18 @@ legend {
     transform: translateY(120%);
     transition: transform 0.25s ease;
     pointer-events: none;
+  }
+
+  .sticky-cta::before {
+    content: "";
+    position: absolute;
+    left: -16px;
+    right: -16px;
+    bottom: -16px;
+    height: 120px;
+    background: linear-gradient(180deg, transparent, rgba(5, 5, 7, 0.92) 62%);
+    pointer-events: none;
+    z-index: -1;
   }
 
   .sticky-cta[hidden] {
