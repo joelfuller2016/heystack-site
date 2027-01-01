@@ -19,6 +19,7 @@ if (form instanceof HTMLFormElement && card) {
 
   form.classList.add("is-enhanced");
   form.noValidate = true;
+  let submitting = false;
   showStep(1, false);
 
   form.addEventListener("focusin", () => {
@@ -66,6 +67,7 @@ if (form instanceof HTMLFormElement && card) {
 
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
+    if (submitting) return;
     if (!validateStep(1)) {
       showStep(1, false);
       validateStep(1);
@@ -82,6 +84,11 @@ if (form instanceof HTMLFormElement && card) {
       return;
     }
 
+    submitting = true;
+    const submitButtons = [...form.querySelectorAll<HTMLButtonElement>('button[type="submit"]')];
+    submitButtons.forEach((button) => {
+      button.disabled = true;
+    });
     track("estimate_submit");
     const payload = readForm();
 
@@ -105,11 +112,15 @@ if (form instanceof HTMLFormElement && card) {
         showApiError(apiError);
         return;
       }
+      showFailure();
     } catch {
-      // Network failure falls through to the retry UI.
+      showFailure();
+    } finally {
+      submitting = false;
+      submitButtons.forEach((button) => {
+        button.disabled = false;
+      });
     }
-
-    showFailure();
   });
 
   retryBtn?.addEventListener("click", () => {

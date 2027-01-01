@@ -376,6 +376,11 @@ h2 {
   z-index: 4;
   max-width: 640px;
   padding: 230px var(--gutter) 80px;
+  pointer-events: none;
+}
+
+.hcopy a {
+  pointer-events: auto;
 }
 
 .eyebrow {

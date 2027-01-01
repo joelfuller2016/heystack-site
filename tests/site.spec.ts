@@ -154,6 +154,39 @@ test("clipboard failure shows selectable details", async ({ page }) => {
   await expect(details).toBeFocused();
 });
 
+test("a second submit cannot replace a successful confirmation", async ({ page }) => {
+  let calls = 0;
+  await page.route("**/api/estimate", async (route) => {
+    calls += 1;
+    await new Promise((resolve) => setTimeout(resolve, 250));
+    if (calls === 1) {
+      await route.fulfill({
+        status: 202,
+        contentType: "application/json",
+        body: JSON.stringify({ ok: true, accepted: true }),
+      });
+      return;
+    }
+    await route.fulfill({
+      status: 500,
+      contentType: "application/json",
+      body: JSON.stringify({ ok: false }),
+    });
+  });
+  await page.goto("/");
+  await page.locator("#estimate").scrollIntoViewIfNeeded();
+  await fillStep1(page);
+  await fillStep2(page);
+  await page.locator("#name").fill("Dana Rivera");
+  await page.locator("#email").fill("dana@example.com");
+  const send = page.getByRole("button", { name: "Send request" });
+  await send.click();
+  await send.click({ force: true });
+  await expect(page.getByRole("heading", { name: "Found it. Your request is in." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "That didn't go through." })).toHaveCount(0);
+  expect(calls).toBe(1);
+});
+
 test("confirmation appears only after a real 202", async ({ page }) => {
   await page.route("**/api/estimate", async (route) => {
     await route.fulfill({
@@ -224,6 +257,20 @@ test("sticky estimate bar shows after the hero and hides on the estimate section
   await expect(bar).toHaveClass(/is-visible/);
   await page.locator("#estimate").scrollIntoViewIfNeeded();
   await expect(bar).not.toHaveClass(/is-visible/);
+});
+
+test("phone drag on the pearl reaches the hero canvas", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const hit = await page.evaluate(() => {
+    const canvas = document.getElementById("filaments");
+    const pearlX = (canvas?.clientWidth ?? 0) * 0.5;
+    const pearlY = (canvas?.clientHeight ?? 0) * 0.66;
+    return document.elementFromPoint(pearlX, pearlY)?.id ?? "";
+  });
+  expect(hit).toBe("filaments");
+  await page.getByRole("link", { name: "Get a free estimate" }).first().click();
+  await expect(page.locator("#estimate")).toBeInViewport();
 });
 
 test("vertical touch scroll is not blocked by the hero canvas", async ({ page, context }) => {
