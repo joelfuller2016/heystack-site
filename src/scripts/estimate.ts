@@ -20,7 +20,14 @@ if (form instanceof HTMLFormElement && card) {
   form.classList.add("is-enhanced");
   form.noValidate = true;
   let submitting = false;
+  const completedSteps = new Set<number>();
   showStep(1, false);
+
+  function completeStep(step: number): void {
+    if (completedSteps.has(step)) return;
+    completedSteps.add(step);
+    track("step_complete", { step });
+  }
 
   form.addEventListener("focusin", () => {
     if (!state.started) {
@@ -54,7 +61,7 @@ if (form instanceof HTMLFormElement && card) {
       event.preventDefault();
       const step = currentStep();
       if (!validateStep(step)) return;
-      track("step_complete", { step });
+      completeStep(step);
       showStep(step + 1);
     }
 
@@ -100,7 +107,7 @@ if (form instanceof HTMLFormElement && card) {
       });
 
       if (response.status === 202) {
-        track("step_complete", { step: 3 });
+        completeStep(3);
         card.classList.remove("is-failed");
         card.classList.add("is-complete");
         done?.querySelector("h3")?.focus();

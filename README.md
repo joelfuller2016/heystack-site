@@ -77,6 +77,13 @@ TODO-JOEL: after Joel approves a destination, add Cloudflare Email Routing (or a
 
 `POST /api/events` is a first-party stub that returns 204.
 
+## Metrics
+
+Events are first-party `CustomEvent`s named `heystack:track`, and `sendBeacon` to `/api/events` when that endpoint is set.
+
+- `hero_reveal` fires only for a visitor action: `{ via: "gesture" }` or `{ via: "toggle" }`. The idle partial reveal does not fire `hero_reveal`.
+- `step_complete` fires once per step per page session. Back and Next on a step that already completed do not fire it again.
+
 ## TODO-JOEL
 
 These notes stay out of the rendered page. HTML comments mark the same items in the source.

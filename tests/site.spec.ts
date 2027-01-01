@@ -310,6 +310,59 @@ test("vertical touch scroll is not blocked by the hero canvas", async ({ page, c
   await expect.poll(async () => page.evaluate(() => window.scrollY)).toBeGreaterThan(40);
 });
 
+test("auto partial reveal does not fire hero_reveal", async ({ page }) => {
+  await page.addInitScript(() => {
+    const events: Array<{ name: string; via?: string }> = [];
+    (window as unknown as { __tracks: typeof events }).__tracks = events;
+    window.addEventListener("heystack:track", (event) => {
+      const detail = (event as CustomEvent).detail as { name: string; via?: string };
+      events.push({ name: detail.name, via: detail.via });
+    });
+  });
+  await page.goto("/");
+  await page.waitForTimeout(1600);
+  const autoReveals = await page.evaluate(() =>
+    (window as unknown as { __tracks: Array<{ name: string; via?: string }> }).__tracks.filter(
+      (event) => event.name === "hero_reveal",
+    ),
+  );
+  expect(autoReveals).toEqual([]);
+
+  await page.getByRole("button", { name: "Reveal the build" }).click();
+  const toggleReveals = await page.evaluate(() =>
+    (window as unknown as { __tracks: Array<{ name: string; via?: string }> }).__tracks.filter(
+      (event) => event.name === "hero_reveal",
+    ),
+  );
+  expect(toggleReveals).toEqual([{ name: "hero_reveal", via: "toggle" }]);
+});
+
+test("step_complete fires once per step per session", async ({ page }) => {
+  await page.addInitScript(() => {
+    const events: Array<{ name: string; step?: number }> = [];
+    (window as unknown as { __tracks: typeof events }).__tracks = events;
+    window.addEventListener("heystack:track", (event) => {
+      const detail = (event as CustomEvent).detail as { name: string; step?: number };
+      events.push({ name: detail.name, step: detail.step });
+    });
+  });
+  await page.goto("/");
+  await page.locator("#estimate").scrollIntoViewIfNeeded();
+  await fillStep1(page);
+  await page.getByRole("button", { name: "Back" }).click();
+  await page.getByRole("button", { name: "Next: your project" }).click();
+  await fillStep2(page);
+  await page.getByRole("button", { name: "Back" }).click();
+  await page.getByRole("button", { name: "Next: contact" }).click();
+
+  const steps = await page.evaluate(() =>
+    (window as unknown as { __tracks: Array<{ name: string; step?: number }> }).__tracks
+      .filter((event) => event.name === "step_complete")
+      .map((event) => event.step),
+  );
+  expect(steps).toEqual([1, 2]);
+});
+
 test("axe has zero violations on the home page", async ({ page }) => {
   await page.goto("/");
   const results = await new AxeBuilder({ page }).analyze();

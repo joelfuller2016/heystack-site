@@ -31,7 +31,6 @@ if (canvas instanceof HTMLCanvasElement && hero && toggle instanceof HTMLButtonE
   let dragStartX = 0;
   let dragStartY = 0;
   let dragAxis: "none" | "x" | "y" = "none";
-  let autoPlayed = false;
 
   const golds = ["#E8C98A", "#CDB27A", "#F0D7A2", "#B8945A"];
 
@@ -80,11 +79,10 @@ if (canvas instanceof HTMLCanvasElement && hero && toggle instanceof HTMLButtonE
       revealed = true;
     }
     setToggle();
-    if (via !== "auto" || !autoPlayed) {
+    // The idle partial reveal is not a visitor action. hero_reveal fires only
+    // for a drag, tap, or the Reveal toggle.
+    if (via !== "auto") {
       track("hero_reveal", { via });
-    }
-    if (via === "auto") {
-      autoPlayed = true;
     }
     startLoop();
   }
