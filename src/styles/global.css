@@ -851,6 +851,33 @@ legend {
   gap: 12px;
 }
 
+.copy-fallback {
+  display: grid;
+  gap: 8px;
+  margin: 16px auto 0;
+  max-width: 420px;
+  text-align: left;
+  color: var(--soft);
+  font-size: 14px;
+}
+
+.copy-fallback[hidden] {
+  display: none;
+}
+
+.copy-fallback textarea {
+  width: 100%;
+  min-height: 140px;
+  resize: vertical;
+  text-align: left;
+  color: var(--ink);
+  background: #0a0a10;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px 14px;
+  font: inherit;
+}
+
 .estimate-form.is-enhanced [data-step]:not(.is-active),
 .estimate-form.is-enhanced .no-js-only,
 .estimate-form:not(.is-enhanced) .js-only,

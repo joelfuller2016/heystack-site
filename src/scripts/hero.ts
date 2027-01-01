@@ -86,12 +86,14 @@ if (canvas instanceof HTMLCanvasElement && hero && toggle instanceof HTMLButtonE
     if (via === "auto") {
       autoPlayed = true;
     }
+    startLoop();
   }
 
   function reset(): void {
     revealed = false;
     targetPull = 0;
     setToggle();
+    startLoop();
   }
 
   function draw(): void {
@@ -139,6 +141,10 @@ if (canvas instanceof HTMLCanvasElement && hero && toggle instanceof HTMLButtonE
     pull += (targetPull - pull) * 0.08;
     if (Math.abs(targetPull - pull) < 0.002) pull = targetPull;
     draw();
+    if (pull === targetPull && !dragging) {
+      stopLoop();
+      return;
+    }
     raf = window.requestAnimationFrame(tick);
   }
 
@@ -212,6 +218,7 @@ if (canvas instanceof HTMLCanvasElement && hero && toggle instanceof HTMLButtonE
     dragAxis = "none";
     dragStartX = event.clientX;
     dragStartY = event.clientY;
+    canvas.setPointerCapture(event.pointerId);
   });
 
   canvas.addEventListener("pointermove", (event) => {
@@ -228,6 +235,7 @@ if (canvas instanceof HTMLCanvasElement && hero && toggle instanceof HTMLButtonE
         revealed = next >= 0.92;
         setToggle();
       }
+      startLoop();
     }
   });
 
@@ -248,9 +256,15 @@ if (canvas instanceof HTMLCanvasElement && hero && toggle instanceof HTMLButtonE
     dragging = false;
     dragAxis = "none";
   });
+  canvas.addEventListener("lostpointercapture", (event) => {
+    if (dragging) endPointer(event);
+  });
 
   window.addEventListener("resize", () => {
-    if (!reduceMotion.matches) resize();
+    if (reduceMotion.matches) return;
+    resize();
+    draw();
+    startLoop();
   });
 
   document.addEventListener("visibilitychange", () => {

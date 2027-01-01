@@ -108,6 +108,52 @@ test("Not sure yet is exclusive", async ({ page }) => {
   await expect(page.getByRole("checkbox", { name: "Not sure yet" })).not.toBeChecked();
 });
 
+test("empty contact submit shows inline errors", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("#estimate").scrollIntoViewIfNeeded();
+  await fillStep1(page);
+  await fillStep2(page);
+  await page.getByRole("button", { name: "Send request" }).click();
+  await expect(page.locator("#err-name")).toHaveText(/Please enter your name/);
+  await expect(page.locator("#err-email")).toHaveText(/email we can reply to/);
+  await expect(page.locator("#name")).toBeFocused();
+  await expect(page.locator("#step-live")).toHaveText("Step 3 of 3");
+});
+
+test("clipboard failure shows selectable details", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: {
+        writeText: async () => {
+          throw new Error("denied");
+        },
+      },
+    });
+  });
+  await page.route("**/api/estimate", async (route) => {
+    await route.fulfill({
+      status: 500,
+      contentType: "application/json",
+      body: JSON.stringify({ ok: false }),
+    });
+  });
+  await page.goto("/");
+  await page.locator("#estimate").scrollIntoViewIfNeeded();
+  await fillStep1(page);
+  await fillStep2(page);
+  await page.locator("#name").fill("Dana Rivera");
+  await page.locator("#email").fill("dana@example.com");
+  await page.getByRole("button", { name: "Send request" }).click();
+  await expect(page.getByRole("heading", { name: "That didn't go through." })).toBeVisible();
+  await page.getByRole("button", { name: "Copy your details" }).click();
+  const details = page.locator("#estimate-copy-text");
+  await expect(details).toBeVisible();
+  await expect(details).toHaveValue(/Dana Rivera/);
+  await expect(details).toHaveValue(/dana@example.com/);
+  await expect(details).toBeFocused();
+});
+
 test("confirmation appears only after a real 202", async ({ page }) => {
   await page.route("**/api/estimate", async (route) => {
     await route.fulfill({

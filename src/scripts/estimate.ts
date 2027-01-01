@@ -18,6 +18,7 @@ if (form instanceof HTMLFormElement && card) {
   const retryBtn = document.getElementById("retry-estimate");
 
   form.classList.add("is-enhanced");
+  form.noValidate = true;
   showStep(1, false);
 
   form.addEventListener("focusin", () => {
@@ -66,15 +67,18 @@ if (form instanceof HTMLFormElement && card) {
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     if (!validateStep(1)) {
-      showStep(1);
+      showStep(1, false);
+      validateStep(1);
       return;
     }
     if (!validateStep(2)) {
-      showStep(2);
+      showStep(2, false);
+      validateStep(2);
       return;
     }
     if (!validateStep(3)) {
-      showStep(3);
+      showStep(3, false);
+      validateStep(3);
       return;
     }
 
@@ -128,6 +132,14 @@ if (form instanceof HTMLFormElement && card) {
       copyBtn.textContent = "Copied";
     } catch {
       copyBtn.textContent = "Copy failed. Select the text instead.";
+      const fallback = document.getElementById("estimate-copy-text");
+      const wrap = document.getElementById("estimate-copy-fallback");
+      if (fallback instanceof HTMLTextAreaElement && wrap) {
+        fallback.value = text;
+        wrap.hidden = false;
+        fallback.focus();
+        fallback.select();
+      }
     }
   });
 
