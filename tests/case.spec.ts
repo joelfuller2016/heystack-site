@@ -89,7 +89,7 @@ for (const [state, url] of [["closed", "/"], ["open", "http://127.0.0.1:4323/"]]
 test("the page introduces the studio, the three finds, five services and four steps", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("The needle in your haystack.");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("The needle in your heystack.");
   await expect(page.locator("#site-menu a")).toHaveText(["The finds", "Services", "How we work", "Estimate"]);
   await expect(page.getByRole("heading", { level: 2 })).toHaveText([
     /Every build is a needle someone was hunting for/,
