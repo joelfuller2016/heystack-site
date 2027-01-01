@@ -386,9 +386,9 @@ test("phone drag on the pearl reaches the hero canvas", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   const hit = await page.evaluate(() => {
-    const canvas = document.getElementById("filaments");
-    const pearlX = (canvas?.clientWidth ?? 0) * 0.5;
-    const pearlY = (canvas?.clientHeight ?? 0) * 0.66;
+    const hero = document.getElementById("hero");
+    const pearlX = Number(hero?.dataset.pearlX ?? 0);
+    const pearlY = Number(hero?.dataset.pearlY ?? 0);
     return document.elementFromPoint(pearlX, pearlY)?.id ?? "";
   });
   expect(hit).toBe("filaments");
@@ -563,6 +563,59 @@ test("filament fallback still runs when the hero art fails to load", async ({ pa
   await page.setViewportSize({ width: 800, height: 700 });
   await page.waitForTimeout(300);
   expect(errors).toEqual([]);
+});
+
+test("veil center matches the mapped pearl at tablet and desktop widths", async ({ page }) => {
+  for (const width of [768, 1024, 1440, 1920]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/");
+    await expect.poll(async () => page.locator("#hero").getAttribute("data-pearl-x")).not.toBeNull();
+    const delta = await page.evaluate(() => {
+      const img = document.querySelector(".hero-art img");
+      const veil = document.querySelector(".pearl-dim");
+      if (!(img instanceof HTMLImageElement) || !veil) return 999;
+      const phone = img.currentSrc.includes("pull-phone");
+      const sourceW = Number(phone ? img.dataset.pearlPhoneW : img.dataset.pearlDesktopW);
+      const sourceH = Number(phone ? img.dataset.pearlPhoneH : img.dataset.pearlDesktopH);
+      const artX = Number(phone ? img.dataset.pearlPhoneX : img.dataset.pearlDesktopX);
+      const artY = Number(phone ? img.dataset.pearlPhoneY : img.dataset.pearlDesktopY);
+      const rect = img.getBoundingClientRect();
+      const scale = Math.max(rect.width / img.naturalWidth, rect.height / img.naturalHeight);
+      const drawW = img.naturalWidth * scale;
+      const drawH = img.naturalHeight * scale;
+      const position = getComputedStyle(img).objectPosition.split(/\s+/);
+      const posX = Number.parseFloat(position[0] ?? "50") / 100;
+      const posY = Number.parseFloat(position[1] ?? position[0] ?? "50") / 100;
+      const mappedX = rect.left + (rect.width - drawW) * posX + (artX / sourceW) * drawW;
+      const mappedY = rect.top + (rect.height - drawH) * posY + (artY / sourceH) * drawH;
+      const box = veil.getBoundingClientRect();
+      return Math.hypot(box.left + box.width / 2 - mappedX, box.top + box.height / 2 - mappedY);
+    });
+    expect(delta, `veil offset at ${width}px`).toBeLessThanOrEqual(4);
+  }
+});
+
+test("open menu traps tab, keeps links tall, and focuses the section heading", async ({ page }) => {
+  await page.setViewportSize({ width: 768, height: 1024 });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Menu", exact: true }).click();
+  const services = page.locator("#site-menu a").first();
+  await expect(services).toBeFocused();
+  const height = await services.evaluate((link) => link.getBoundingClientRect().height);
+  expect(height).toBeGreaterThanOrEqual(44);
+  await page.locator("#site-menu a").last().focus();
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("button", { name: "Menu", exact: true })).toBeFocused();
+  await page.keyboard.press("Shift+Tab");
+  await expect(page.locator("#site-menu a").last()).toBeFocused();
+  const covered = await page.evaluate(() => {
+    const hit = document.elementFromPoint(384, 1000);
+    return hit?.id === "menu-scrim" || Boolean(hit?.closest("#site-menu, .nav"));
+  });
+  expect(covered).toBe(true);
+  await page.locator("#site-menu").getByRole("link", { name: "Services" }).click();
+  await expect(page.locator("#h-svc")).toBeFocused();
+  await expect(page.getByRole("button", { name: "Menu", exact: true })).toHaveAttribute("aria-expanded", "false");
 });
 
 test("axe has zero violations on the home page", async ({ page }) => {

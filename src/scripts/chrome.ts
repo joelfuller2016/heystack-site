@@ -30,15 +30,52 @@ menuScrim?.addEventListener("click", () => {
   if (menuToggle instanceof HTMLButtonElement) menuToggle.focus();
 });
 
+function menuFocusables(): HTMLElement[] {
+  const links = [...(siteMenu?.querySelectorAll("a") ?? [])].filter(
+    (link): link is HTMLAnchorElement => link instanceof HTMLAnchorElement,
+  );
+  if (menuToggle instanceof HTMLButtonElement) return [menuToggle, ...links];
+  return links;
+}
+
 siteMenu?.querySelectorAll("a").forEach((link) => {
-  link.addEventListener("click", () => setMenu(false));
+  link.addEventListener("click", (event) => {
+    const href = link.getAttribute("href") ?? "";
+    const section = href.startsWith("#") ? document.querySelector(href) : null;
+    const heading = section?.querySelector("h2");
+    setMenu(false);
+    if (heading instanceof HTMLElement) {
+      event.preventDefault();
+      heading.focus();
+      section?.scrollIntoView();
+      history.replaceState(null, "", href);
+    }
+  });
 });
 
 document.addEventListener("keydown", (event) => {
-  if (event.key !== "Escape") return;
   if (menuToggle?.getAttribute("aria-expanded") !== "true") return;
-  setMenu(false);
-  if (menuToggle instanceof HTMLButtonElement) menuToggle.focus();
+  if (event.key === "Escape") {
+    setMenu(false);
+    if (menuToggle instanceof HTMLButtonElement) menuToggle.focus();
+    return;
+  }
+  if (event.key !== "Tab") return;
+  const items = menuFocusables();
+  if (items.length === 0) return;
+  const first = items[0];
+  const last = items[items.length - 1];
+  const active = document.activeElement;
+  if (event.shiftKey && active === first) {
+    event.preventDefault();
+    last?.focus();
+  } else if (!event.shiftKey && active === last) {
+    event.preventDefault();
+    first?.focus();
+  } else if (!(active instanceof HTMLElement) || !items.includes(active)) {
+    event.preventDefault();
+    first?.focus();
+  }
 });
 
 const sticky = document.getElementById("sticky-cta");

@@ -64,13 +64,55 @@ if (canvas instanceof HTMLCanvasElement && hero && toggle instanceof HTMLButtonE
     return Math.max(220, Math.min(360, Math.round(area / 4200)));
   }
 
+  function objectPosition(value: string, axis: "x" | "y"): number {
+    const parts = value.trim().split(/\s+/);
+    const token = axis === "x" ? parts[0] : (parts[1] ?? parts[0]);
+    if (!token) return 0.5;
+    if (token.endsWith("%")) return Number.parseFloat(token) / 100;
+    if (token === "left" || token === "top") return 0;
+    if (token === "right" || token === "bottom") return 1;
+    if (token === "center") return 0.5;
+    return 0.5;
+  }
+
   function placePearl(): void {
-    const phone = window.innerWidth <= 640;
-    pearlX = canvas.clientWidth * (phone ? 0.5 : 0.72);
-    pearlY = canvas.clientHeight * (phone ? 0.66 : 0.52);
+    const img = document.querySelector(".hero-art img");
+    if (!(img instanceof HTMLImageElement)) return;
+    const phone = window.matchMedia("(max-width: 640px)").matches || img.currentSrc.includes("pull-phone");
+    const sourceW = Number(phone ? img.dataset.pearlPhoneW : img.dataset.pearlDesktopW);
+    const sourceH = Number(phone ? img.dataset.pearlPhoneH : img.dataset.pearlDesktopH);
+    const artX = Number(phone ? img.dataset.pearlPhoneX : img.dataset.pearlDesktopX);
+    const artY = Number(phone ? img.dataset.pearlPhoneY : img.dataset.pearlDesktopY);
+    const artR = Number(phone ? img.dataset.pearlPhoneR : img.dataset.pearlDesktopR);
+    const intrinsicW = img.naturalWidth || sourceW;
+    const intrinsicH = img.naturalHeight || sourceH;
+    if (!intrinsicW || !intrinsicH || !sourceW || !sourceH) return;
+    const rect = img.getBoundingClientRect();
+    const heroRect = hero.getBoundingClientRect();
+    const scale = Math.max(rect.width / intrinsicW, rect.height / intrinsicH);
+    const drawW = intrinsicW * scale;
+    const drawH = intrinsicH * scale;
+    const style = getComputedStyle(img);
+    const posX = objectPosition(style.objectPosition, "x");
+    const posY = objectPosition(style.objectPosition, "y");
+    const offsetX = (rect.width - drawW) * posX;
+    const offsetY = (rect.height - drawH) * posY;
+    const screenX = rect.left + offsetX + (artX / sourceW) * drawW;
+    const screenY = rect.top + offsetY + (artY / sourceH) * drawH;
+    pearlX = screenX - heroRect.left;
+    pearlY = screenY - heroRect.top;
+    const radius = artR * (drawW / sourceW);
+    hero.style.setProperty("--pearl-x", `${pearlX}px`);
+    hero.style.setProperty("--pearl-y", `${pearlY}px`);
+    hero.style.setProperty("--pearl-r", `${radius}px`);
+    hero.dataset.pearlX = pearlX.toFixed(2);
+    hero.dataset.pearlY = pearlY.toFixed(2);
+    hero.dataset.pearlR = radius.toFixed(2);
   }
 
   function pearlRadius(): number {
+    const mapped = Number(hero.dataset.pearlR);
+    if (mapped > 0) return mapped;
     return window.innerWidth <= 640 ? 44 : 56;
   }
 
@@ -83,6 +125,9 @@ if (canvas instanceof HTMLCanvasElement && hero && toggle instanceof HTMLButtonE
     canvas.width = Math.floor(canvas.clientWidth * dpr);
     canvas.height = Math.floor(canvas.clientHeight * dpr);
     ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
+    laidOutW = canvas.clientWidth;
+    laidOutH = canvas.clientHeight;
+    laidOutDpr = dpr;
     placePearl();
     seed();
   }
@@ -545,6 +590,7 @@ if (canvas instanceof HTMLCanvasElement && hero && toggle instanceof HTMLButtonE
     pull = 1;
     targetPull = 1;
     animating = false;
+    placePearl();
     syncPull();
     setToggle();
   }
@@ -660,12 +706,49 @@ if (canvas instanceof HTMLCanvasElement && hero && toggle instanceof HTMLButtonE
     if (dragging) endPointer(event);
   });
 
-  window.addEventListener("resize", () => {
+  let laidOutW = 0;
+  let laidOutH = 0;
+  let laidOutDpr = 0;
+
+  const recomputePearl = () => {
+    placePearl();
+    if (!reduceMotion.matches && canvas.width > 0) draw();
+  };
+
+  const relayoutHero = () => {
+    placePearl();
     if (reduceMotion.matches) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, window.innerWidth <= 640 ? 1 : 1.5);
+    if (canvas.clientWidth === laidOutW && canvas.clientHeight === laidOutH && dpr === laidOutDpr && canvas.width > 0) {
+      draw();
+      return;
+    }
     resize();
     draw();
     startLoop();
-  });
+  };
+
+  window.addEventListener("resize", relayoutHero);
+  window.addEventListener("orientationchange", relayoutHero);
+  new ResizeObserver(recomputePearl).observe(hero);
+  const artImage = document.querySelector(".hero-art img");
+  if (artImage instanceof HTMLImageElement) {
+    new ResizeObserver(recomputePearl).observe(artImage);
+    artImage.addEventListener("load", recomputePearl);
+  }
+
+  const watchResolution = () => {
+    const query = window.matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`);
+    query.addEventListener(
+      "change",
+      () => {
+        relayoutHero();
+        watchResolution();
+      },
+      { once: true },
+    );
+  };
+  watchResolution();
 
   document.addEventListener("visibilitychange", () => {
     pageVisible = document.visibilityState === "visible";

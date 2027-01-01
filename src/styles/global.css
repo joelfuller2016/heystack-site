@@ -330,13 +330,11 @@ h2 {
 }
 
 .pearl-dim,
-.pearl-glint,
 .pearl-bloom,
-.needle,
 .pearl-shimmer {
   position: absolute;
-  left: 72%;
-  top: 52%;
+  left: var(--pearl-x, 72%);
+  top: var(--pearl-y, 52%);
   pointer-events: none;
   z-index: 2;
 }
@@ -350,19 +348,7 @@ h2 {
   opacity: calc(1 - var(--pull, 0));
 }
 
-.pearl-glint {
-  z-index: 4;
-  width: 10px;
-  height: 10px;
-  margin: -5px 0 0 -5px;
-  border-radius: 50%;
-  background: #f4efe4;
-  box-shadow: 0 0 16px 4px rgba(232, 201, 138, 0.55);
-  opacity: calc(0.45 + var(--pull, 0) * 0.4);
-}
-
 .pearl-bloom,
-.needle,
 .pearl-shimmer {
   z-index: 4;
 }
@@ -374,15 +360,6 @@ h2 {
   border-radius: 50%;
   background: radial-gradient(circle, rgba(255, 255, 255, 0.28), rgba(182, 156, 255, 0.16) 38%, transparent 68%);
   opacity: var(--pull, 0);
-}
-
-.needle {
-  width: 2px;
-  height: 168px;
-  margin: -84px 0 0 -1px;
-  background: linear-gradient(180deg, transparent, #f7f4ee 18%, #d7ecff 50%, #f7f4ee 82%, transparent);
-  clip-path: inset(0 0 calc((1 - var(--pull, 0)) * 100%) 0);
-  opacity: calc(0.15 + var(--pull, 0) * 0.85);
 }
 
 .pearl-shimmer {
@@ -482,6 +459,12 @@ h1 {
 
 .hero .sub {
   color: var(--soft);
+}
+
+@media (min-width: 641px) {
+  .hero .sub {
+    max-width: min(100%, calc(var(--pearl-x, 58%) - var(--pearl-r, 48px) - var(--gutter) - 24px));
+  }
 }
 
 .ctas {
@@ -1034,12 +1017,22 @@ legend {
     overflow: hidden;
   }
 
+  html.js .links a {
+    min-height: 44px;
+    width: 100%;
+  }
+
   body.menu-open .hero {
     overflow: visible;
+    z-index: 30;
   }
 
   body.menu-open .nav {
-    z-index: 6;
+    z-index: 22;
+  }
+
+  body.menu-open .menu-scrim {
+    z-index: 21;
   }
 
   .svcs {
@@ -1077,15 +1070,6 @@ legend {
 
   .hero-art img {
     object-position: center bottom;
-  }
-
-  .pearl-dim,
-  .pearl-glint,
-  .pearl-bloom,
-  .needle,
-  .pearl-shimmer {
-    left: 50%;
-    top: 66%;
   }
 
   .hero-shade {
@@ -1226,17 +1210,9 @@ legend {
   }
 
   .pearl-dim,
-  .pearl-shimmer {
+  .pearl-shimmer,
+  .pearl-bloom {
     opacity: 0;
-  }
-
-  .pearl-bloom,
-  .needle {
-    opacity: 1;
-  }
-
-  .needle {
-    clip-path: inset(0);
   }
 
   #filaments,
