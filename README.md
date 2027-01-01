@@ -60,7 +60,7 @@ When Joel is ready to connect hosting:
 ## Tests and gates
 
 ```bash
-npx playwright install chromium
+npx playwright install --with-deps chromium
 npm test
 npm run test:axe
 npm run lighthouse
