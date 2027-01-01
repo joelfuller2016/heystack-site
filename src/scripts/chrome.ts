@@ -46,7 +46,7 @@ siteMenu?.querySelectorAll("a").forEach((link) => {
     setMenu(false);
     if (heading instanceof HTMLElement) {
       event.preventDefault();
-      heading.focus();
+      heading.focus({ preventScroll: true });
       section?.scrollIntoView();
       history.replaceState(null, "", href);
     }
@@ -86,51 +86,32 @@ document.addEventListener("keydown", (event) => {
 
 const sticky = document.getElementById("sticky-cta");
 const hero = document.getElementById("hero");
-const hideSelectors = new Set<string>(["#estimate"]);
-if (sticky?.dataset.hide) hideSelectors.add(sticky.dataset.hide);
-const hideTargets = [...hideSelectors]
-  .map((selector) => document.querySelector(selector))
-  .filter((target): target is Element => target instanceof Element);
+const estimate = document.getElementById("estimate");
 
-document.querySelectorAll<HTMLElement>("[data-cta]").forEach((el) => {
-  el.addEventListener("click", () => {
-    track("cta_click", { location: el.dataset.cta ?? "unknown" });
+document.querySelectorAll<HTMLAnchorElement>("a[data-cta]").forEach((link) => {
+  link.addEventListener("click", () => {
+    const source = link.dataset.cta;
+    track("cta_click", { location: source });
+    if (link.hash === "#estimate") track("estimate_click", { source });
   });
 });
 
-if (sticky && hero && hideTargets.length > 0) {
+if (sticky && hero && estimate) {
   let heroVisible = true;
-  const visibleHideTargets = new Set<Element>();
+  let estimateVisible = false;
 
-  const sync = () => {
-    const show = !heroVisible && visibleHideTargets.size === 0;
-    sticky.classList.toggle("is-visible", show);
-    sticky.toggleAttribute("hidden", !show);
+  const visibility = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (entry.target === hero) heroVisible = entry.isIntersecting;
+      if (entry.target === estimate) estimateVisible = entry.isIntersecting;
+    }
+    const show = !heroVisible && !estimateVisible;
+    sticky.hidden = !show;
     document.body.classList.toggle("has-sticky-cta", show);
     document.documentElement.classList.toggle("has-sticky-cta", show);
-    if (show) {
-      const clearance = Math.ceil(sticky.getBoundingClientRect().height + 16);
-      document.documentElement.style.scrollPaddingBottom = `${clearance}px`;
-    } else {
-      document.documentElement.style.scrollPaddingBottom = "";
-    }
-  };
-
-  new IntersectionObserver(([entry]) => {
-    heroVisible = Boolean(entry?.isIntersecting);
-    sync();
-  }, { threshold: 0.15 }).observe(hero);
-
-  for (const target of hideTargets) {
-    new IntersectionObserver(([entry]) => {
-      if (!entry) return;
-      if (entry.isIntersecting) visibleHideTargets.add(entry.target);
-      else visibleHideTargets.delete(entry.target);
-      sync();
-    }, { threshold: 0 }).observe(target);
-  }
-
-  sync();
+  });
+  visibility.observe(hero);
+  visibility.observe(estimate);
 }
 
 const navLinks = [...document.querySelectorAll<HTMLAnchorElement>(".links a[href^='#']")];

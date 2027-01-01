@@ -10,7 +10,7 @@ Heystack (heystack.studio) is Joel's software, AI, and IT services company. This
 People looking for custom .NET and AI development, Azure cloud and DevOps, systems integrations (including HR/payroll such as Paylocity), or IT consulting. They should be able to request a free estimate in three short steps.
 
 ## Mechanism
-Direction C "Pull": the visitor pulls gold filaments back to reveal an iridescent pearl and needle, then reads services and sends an estimate request.
+Round 3, “The Case”. A sewing needle glints in gold hay and leads into a three-slot collector’s case. KanbanFlow is the first find, with a private board described on the page. The third slot leads to the estimate section.
 
 ## Constraints
 - No invented clients, stats, or testimonials.
@@ -22,4 +22,4 @@ Direction C "Pull": the visitor pulls gold filaments back to reveal an iridescen
 Astro, static output, no UI framework. Vanilla TypeScript only where interaction is required. Cloudflare Pages Functions for `/api/estimate` and `/api/events`.
 
 ## Assumptions
-Facts above are taken from the locked brief and `design-source/` (Joel picked Direction C on 2026-12-31). Contact emails, reply time, and budget ranges remain TODO-JOEL.
+The Round 3 brief and `heystack-the-case-prototype.html` guide the page. Contact emails, reply time, and budget ranges remain TODO-JOEL.

@@ -9,7 +9,9 @@ type FormState = {
 const form = document.getElementById("estimate-form");
 const card = document.getElementById("estimate-card");
 
-if (form instanceof HTMLFormElement && card) {
+if (form instanceof HTMLFormElement && card) initializeEstimate(form, card);
+
+function initializeEstimate(form: HTMLFormElement, card: HTMLElement): void {
   const state: FormState = { started: false };
   const live = document.getElementById("step-live");
   const done = document.getElementById("estimate-done");

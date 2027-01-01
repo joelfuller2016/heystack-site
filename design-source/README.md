@@ -1,4 +1,6 @@
-# Design source (reference only, not shipped)
+# Archived design source (reference only, not shipped)
+Round 3 uses the separately supplied `heystack-the-case-prototype.html` and needle photographs. The items below document earlier rounds.
+
 Joel picked Direction C "Pull" (UX Coach, 2026-12-31).
 - mockup-c-pull.html + PNGs: the chosen design. Build from this HTML, not the Figma export.
 - art/pull-*.jpg: hero art (convert to responsive AVIF/WebP for the build).

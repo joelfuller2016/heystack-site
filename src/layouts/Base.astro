@@ -1,5 +1,6 @@
 ---
 import "../styles/global.css";
+import { desktopSizes, needleSrcset } from "./needle";
 
 interface Props {
   title: string;
@@ -8,7 +9,7 @@ interface Props {
 
 const { title, description } = Astro.props;
 const canonical = "https://heystack.studio/";
-const ogImage = new URL("/art/pull-desktop-1280.jpg", Astro.site);
+const ogImage = new URL("/art/needle-desktop-1280.jpg", Astro.site);
 ---
 
 <!doctype html>
@@ -39,8 +40,8 @@ const ogImage = new URL("/art/pull-desktop-1280.jpg", Astro.site);
     <link
       rel="preload"
       as="image"
-      imagesrcset="/art/pull-desktop-640.avif 640w, /art/pull-desktop-960.avif 960w, /art/pull-desktop-1280.avif 1280w"
-      imagesizes="100vw"
+      imagesrcset={needleSrcset("desktop", "avif")}
+      imagesizes={desktopSizes}
       type="image/avif"
       media="(min-width: 641px)"
       fetchpriority="high"
@@ -48,7 +49,7 @@ const ogImage = new URL("/art/pull-desktop-1280.jpg", Astro.site);
     <link
       rel="preload"
       as="image"
-      imagesrcset="/art/pull-phone-390.avif 390w, /art/pull-phone-585.avif 585w, /art/pull-phone-720.avif 720w"
+      imagesrcset={needleSrcset("phone", "avif")}
       imagesizes="100vw"
       type="image/avif"
       media="(max-width: 640px)"

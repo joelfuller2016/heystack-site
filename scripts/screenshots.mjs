@@ -1,24 +1,44 @@
 import { chromium } from "@playwright/test";
+import { preview } from "astro";
 import { mkdir } from "node:fs/promises";
 
-const base = process.env.PREVIEW_URL ?? "http://127.0.0.1:4321/";
 await mkdir("docs/screenshots", { recursive: true });
+const server = process.env.PREVIEW_URL ? undefined : await preview({
+  server: { host: "127.0.0.1", port: 0 },
+  logLevel: "error",
+});
+const base = process.env.PREVIEW_URL ?? `http://127.0.0.1:${server.port}/`;
+let browser;
 
-const browser = await chromium.launch();
+async function shot(page, name, fullPage = false) {
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    await Promise.all(document.getAnimations().map((animation) => animation.finished));
+  });
+  await page.screenshot({ path: `docs/screenshots/${name}.png`, fullPage });
+}
 
-async function shot(page, name) {
-  await page.screenshot({ path: `docs/screenshots/${name}.png`, fullPage: false });
+async function scrollToSection(page, selector) {
+  await page.locator(selector).evaluate((section) => section.scrollIntoView({ behavior: "instant", block: "start" }));
 }
 
 async function capture(viewport, prefix) {
   const page = await browser.newPage({ viewport });
   await page.goto(base, { waitUntil: "networkidle" });
+  await page.locator("#hero.found").waitFor();
+  await page.locator(".hero-art img").evaluate((img) => img.decode());
   await shot(page, `${prefix}-hero`);
-  await page.locator("#services").scrollIntoViewIfNeeded();
+  await scrollToSection(page, "#finds");
+  await page.locator("#case.in").waitFor();
+  await shot(page, `${prefix}-case`);
+  await scrollToSection(page, "#hero");
+  await page.locator("#sticky-cta").waitFor({ state: "hidden" });
+  await shot(page, `${prefix}-full`, true);
+  await scrollToSection(page, "#services");
   await shot(page, `${prefix}-services`);
 
-  await page.locator("#estimate").scrollIntoViewIfNeeded();
-  await page.waitForTimeout(300);
+  await scrollToSection(page, "#estimate");
+  await page.locator("#sticky-cta").waitFor({ state: "hidden" });
   const formOpen = (await page.locator("#estimate-form").count()) > 0;
   if (!formOpen) {
     await shot(page, `${prefix}-estimate`);
@@ -53,6 +73,11 @@ async function capture(viewport, prefix) {
   await page.close();
 }
 
-await capture({ width: 1440, height: 900 }, "desktop");
-await capture({ width: 390, height: 844 }, "phone");
-await browser.close();
+try {
+  browser = await chromium.launch();
+  await capture({ width: 390, height: 844 }, "phone");
+  await capture({ width: 768, height: 1024 }, "tablet");
+  await capture({ width: 1440, height: 900 }, "desktop");
+} finally {
+  await Promise.all([browser?.close(), server?.stop()]);
+}

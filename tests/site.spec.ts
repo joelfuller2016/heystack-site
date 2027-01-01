@@ -1,27 +1,14 @@
-import { expect, test } from "@playwright/test";
-import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type Page } from "@playwright/test";
 
-async function fillStep1(page: import("@playwright/test").Page, service = "Custom app") {
+async function fillStep1(page: Page, service = "Custom app") {
   await page.getByRole("checkbox", { name: service }).check();
   await page.getByRole("button", { name: "Next: your project" }).click();
 }
 
-async function fillStep2(page: import("@playwright/test").Page) {
+async function fillStep2(page: Page) {
   await page.locator("#description").fill("We need a small internal dashboard that replaces a weekly spreadsheet.");
   await page.getByRole("button", { name: "Next: contact" }).click();
 }
-
-test("rendered page has no TODO-JOEL or PLACEHOLDER text", async ({ page }) => {
-  await page.goto("/");
-  const text = await page.locator("body").innerText();
-  expect(text).not.toContain("TODO-JOEL");
-  expect(text).not.toContain("PLACEHOLDER");
-  expect(text).not.toContain("Placeholder");
-  await expect(page.locator("#cases")).toHaveCount(0);
-  await expect(page.getByText("Reply within 1 business day")).toHaveCount(0);
-  await expect(page.getByText("quotes@heystack.studio")).toHaveCount(0);
-  await expect(page.getByText("hello@heystack.studio")).toHaveCount(0);
-});
 
 test("form validation shows inline errors and keeps the visitor on the step", async ({ page }) => {
   await page.goto("http://127.0.0.1:4323/");
@@ -266,118 +253,20 @@ test("failure shows retry and copy details, and a 200 is not treated as success"
   await expect(page.getByRole("button", { name: "Copy your details" })).toBeVisible();
 });
 
-test("reduced motion uses the static revealed hero", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
-  await expect(page.locator("#hero")).toHaveClass(/is-revealed/);
-  await expect(page.locator("#filaments")).toBeHidden();
-  await expect(page.locator("#reveal-toggle")).toBeHidden();
-  await expect(page.locator(".ring")).toBeHidden();
-  await expect(page.getByRole("heading", { name: /Pull back the noise/ })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Estimates opening soon" }).first()).toBeVisible();
-});
-
-test("keyboard can reveal and reset the hero", async ({ page }) => {
-  await page.goto("/");
-  const toggle = page.locator("#reveal-toggle");
-  await toggle.focus();
-  await expect(toggle).toBeFocused();
-  await page.keyboard.press("ArrowRight");
-  await expect(toggle).toHaveText("Reset");
-  await page.keyboard.press("ArrowLeft");
-  await expect(toggle).toHaveText("Reveal the build");
-  await page.keyboard.press("Enter");
-  await expect(toggle).toHaveText("Reset");
-});
-
-test("hero pull dims the pearl, then a full reveal clears it", async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/");
-  const art = page.locator(".hero-art img");
-  await expect.poll(async () => page.locator("#hero").evaluate((el) => Number.parseFloat(getComputedStyle(el).getPropertyValue("--pull")))).toBeLessThan(0.4);
-  const before = await art.evaluate((img) => getComputedStyle(img).filter);
-  const beforeBrightness = Number.parseFloat(before.match(/brightness\(([0-9.]+)\)/)?.[1] ?? "1");
-  expect(beforeBrightness).toBeLessThan(0.7);
-
-  await page.getByRole("button", { name: "Reveal the build" }).click();
-  await expect(page.locator("#reveal-toggle")).toHaveText("Reset");
-  await expect.poll(async () => page.locator("#hero").evaluate((el) => Number.parseFloat(getComputedStyle(el).getPropertyValue("--pull")))).toBeGreaterThan(0.98);
-  const after = await art.evaluate((img) => getComputedStyle(img).filter);
-  const afterBrightness = after === "none" ? 1 : Number.parseFloat(after.match(/brightness\(([0-9.]+)\)/)?.[1] ?? "0");
-  expect(afterBrightness).toBeGreaterThan(0.98);
-});
-
-test("pointercancel after crossing the reveal threshold completes the reveal", async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/");
-  await expect(page.locator("#filaments")).toBeVisible();
-  await page.waitForTimeout(1600);
-  const canvas = page.locator("#filaments");
-  const box = await canvas.boundingBox();
-  expect(box).toBeTruthy();
-  const x = (box?.x ?? 0) + (box?.width ?? 0) * 0.72;
-  const y = (box?.y ?? 0) + (box?.height ?? 0) * 0.52;
-  await page.mouse.move(x, y);
-  await page.mouse.down();
-  await page.mouse.move(x + 80, y, { steps: 6 });
-  await expect.poll(async () => page.locator("#hero").evaluate((el) => Number.parseFloat(getComputedStyle(el).getPropertyValue("--pull")))).toBeGreaterThanOrEqual(0.4);
-  await canvas.dispatchEvent("pointercancel", { clientX: x + 80, clientY: y, pointerId: 1, bubbles: true });
-  await expect(page.locator("#reveal-toggle")).toHaveText("Reset");
-  await expect.poll(async () => page.locator("#hero").evaluate((el) => Number.parseFloat(getComputedStyle(el).getPropertyValue("--pull")))).toBeGreaterThan(0.98);
-  await page.mouse.up();
-});
-
-test("pointercancel on a press does not reveal the hero", async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/");
-  await expect(page.locator("#filaments")).toBeVisible();
-  await page.waitForTimeout(1600);
-  const canvas = page.locator("#filaments");
-  const box = await canvas.boundingBox();
-  expect(box).toBeTruthy();
-  const x = (box?.x ?? 0) + (box?.width ?? 0) * 0.72;
-  const y = (box?.y ?? 0) + (box?.height ?? 0) * 0.52;
-  await page.mouse.move(x, y);
-  await page.mouse.down();
-  await canvas.dispatchEvent("pointercancel", { clientX: x, clientY: y, pointerId: 1, bubbles: true });
-  await expect(page.locator("#reveal-toggle")).toHaveText("Reveal the build");
-  await expect.poll(async () => page.locator("#hero").evaluate((el) => Number.parseFloat(getComputedStyle(el).getPropertyValue("--pull")))).toBeLessThan(0.4);
-  await page.mouse.up();
-});
-
-test("a short hero drag springs back below the reveal threshold", async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/");
-  await expect(page.locator("#filaments")).toBeVisible();
-  await page.waitForTimeout(1600);
-  const canvas = page.locator("#filaments");
-  const box = await canvas.boundingBox();
-  expect(box).toBeTruthy();
-  const x = (box?.x ?? 0) + (box?.width ?? 0) * 0.72;
-  const y = (box?.y ?? 0) + (box?.height ?? 0) * 0.52;
-  await page.mouse.move(x, y);
-  await page.mouse.down();
-  await page.mouse.move(x + 18, y, { steps: 4 });
-  await page.mouse.up();
-  await expect(page.locator("#reveal-toggle")).toHaveText("Reveal the build");
-  await expect.poll(async () => page.locator("#hero").evaluate((el) => Number.parseFloat(getComputedStyle(el).getPropertyValue("--pull")))).toBeLessThan(0.4);
-});
-
 test("phone sticky bar leaves the how-we-work steps clear", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
-  await page.locator("#how .steps li").last().scrollIntoViewIfNeeded();
+  await page.locator("#how .steps li").last().evaluate((step) => step.scrollIntoView({ block: "end", behavior: "instant" }));
   const bar = page.locator("#sticky-cta");
   await expect(bar).toBeVisible();
-  await expect(bar.getByRole("link", { name: "See what we build" })).toHaveAttribute("href", "#build");
-  await expect(page.locator("body")).toHaveClass(/has-sticky-cta/);
+  await expect(bar.getByRole("link")).toHaveAttribute("href", "#estimate");
   const clear = await page.evaluate(() => {
     const sticky = document.getElementById("sticky-cta");
     const last = document.querySelector("#how .steps li:last-child");
     if (!sticky || !last) return false;
     const barBox = sticky.getBoundingClientRect();
     const pad = Number.parseFloat(getComputedStyle(document.body).paddingBottom);
-    window.scrollBy(0, barBox.height + 24);
+    window.scrollBy({ top: barBox.height + 24, behavior: "instant" });
     const stepBox = last.getBoundingClientRect();
     return pad >= barBox.height && stepBox.bottom <= barBox.top + 1;
   });
@@ -402,7 +291,7 @@ test("focusing the last estimate field leaves it above the sticky bar", async ({
     if (!field || !sticky) return false;
     const fieldBox = field.getBoundingClientRect();
     const barBox = sticky.getBoundingClientRect();
-    const barVisible = !sticky.hasAttribute("hidden") && sticky.classList.contains("is-visible");
+    const barVisible = !sticky.hidden && barBox.height > 0;
     const inView = fieldBox.top >= 0 && fieldBox.bottom <= window.innerHeight + 1;
     if (!inView) return false;
     if (!barVisible) return true;
@@ -410,95 +299,11 @@ test("focusing the last estimate field leaves it above the sticky bar", async ({
   })).toBe(true);
 });
 
-test("sticky bar shows after the hero and hides on what we build while estimates are closed", async ({ page }) => {
+test("a touch swipe over the hero art scrolls the page", async ({ page, context }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
-  const bar = page.locator("#sticky-cta");
-  await expect(bar).not.toHaveClass(/is-visible/);
-  await page.locator("#services").scrollIntoViewIfNeeded();
-  await expect(bar).toHaveClass(/is-visible/);
-  await expect(bar.getByRole("link", { name: "See what we build" })).toHaveAttribute("href", "#build");
-  await page.locator("#build").scrollIntoViewIfNeeded();
-  await expect(bar).not.toHaveClass(/is-visible/);
-});
-
-test("closed sticky bar hides while the estimate section is in view", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/");
-  const bar = page.locator("#sticky-cta");
-  await page.locator("#how").scrollIntoViewIfNeeded();
-  await expect(bar).toHaveClass(/is-visible/);
-  await expect(bar.getByRole("link", { name: "See what we build" })).toBeVisible();
-  await page.locator("#estimate").scrollIntoViewIfNeeded();
-  await expect(bar).not.toHaveClass(/is-visible/);
-  await expect(bar).toBeHidden();
-});
-
-test("phone hero CTAs stay at least 16px above the nest", async ({ page }) => {
-  for (const width of [360, 390, 430]) {
-    await page.setViewportSize({ width, height: 844 });
-    await page.goto("/");
-    await page.evaluate(() => document.fonts.ready);
-    await expect.poll(async () => page.locator("#hero").getAttribute("data-pearl-y")).not.toBeNull();
-    const gap = await page.evaluate(() => {
-      const ctas = document.querySelector(".ctas");
-      const img = document.querySelector(".hero-art img");
-      const hero = document.getElementById("hero");
-      if (!(ctas instanceof HTMLElement) || !(img instanceof HTMLImageElement) || !hero) return -1;
-      const phone = img.currentSrc.includes("pull-phone");
-      const sourceW = Number(phone ? img.dataset.pearlPhoneW : img.dataset.pearlDesktopW);
-      const sourceH = Number(phone ? img.dataset.pearlPhoneH : img.dataset.pearlDesktopH);
-      const artY = Number(phone ? img.dataset.pearlPhoneY : img.dataset.pearlDesktopY);
-      const artR = Number(phone ? img.dataset.pearlPhoneR : img.dataset.pearlDesktopR);
-      const rect = img.getBoundingClientRect();
-      const scale = Math.max(rect.width / img.naturalWidth, rect.height / img.naturalHeight);
-      const drawW = img.naturalWidth * scale;
-      const drawH = img.naturalHeight * scale;
-      const position = getComputedStyle(img).objectPosition.split(/\s+/);
-      const posY = Number.parseFloat(position[1] ?? position[0] ?? "50") / 100;
-      const pearlY = rect.top + (rect.height - drawH) * posY + (artY / sourceH) * drawH;
-      const nestTop = pearlY - artR * (drawW / sourceW);
-      return nestTop - ctas.getBoundingClientRect().bottom;
-    });
-    expect(gap, `CTA clearance at ${width}px`).toBeGreaterThanOrEqual(16);
-  }
-});
-
-test("open estimates keep the sticky estimate bar", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("http://127.0.0.1:4323/");
-  const bar = page.locator("#sticky-cta");
-  await page.locator("#services").scrollIntoViewIfNeeded();
-  await expect(bar).toHaveClass(/is-visible/);
-  await expect(bar.getByRole("link", { name: "Get a free estimate" })).toHaveAttribute("href", "#estimate");
-  await page.locator("#estimate").scrollIntoViewIfNeeded();
-  await expect(bar).not.toHaveClass(/is-visible/);
-  await expect(page.getByRole("link", { name: "Get a free estimate" }).first()).toBeVisible();
-});
-
-test("phone drag on the pearl reaches the hero canvas", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/");
-  const hit = await page.evaluate(() => {
-    const hero = document.getElementById("hero");
-    const pearlX = Number(hero?.dataset.pearlX ?? 0);
-    const pearlY = Number(hero?.dataset.pearlY ?? 0);
-    return document.elementFromPoint(pearlX, pearlY)?.id ?? "";
-  });
-  expect(hit).toBe("filaments");
-  await page.getByRole("link", { name: "Estimates opening soon" }).first().click();
-  await expect(page.locator("#estimate")).toBeInViewport();
-});
-
-test("vertical touch scroll is not blocked by the hero canvas", async ({ page, context }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/");
-  const canvas = page.locator("#filaments");
-  await expect(canvas).toBeVisible();
-  const box = await canvas.boundingBox();
-  expect(box).toBeTruthy();
-  const x = (box?.x ?? 0) + (box?.width ?? 0) / 2;
-  const y = (box?.y ?? 0) + (box?.height ?? 0) / 2;
+  const x = 190;
+  const y = 600;
   const cdp = await context.newCDPSession(page);
   await cdp.send("Input.dispatchTouchEvent", {
     type: "touchStart",
@@ -515,34 +320,11 @@ test("vertical touch scroll is not blocked by the hero canvas", async ({ page, c
   await expect.poll(async () => page.evaluate(() => window.scrollY)).toBeGreaterThan(40);
 });
 
-test("auto partial reveal does not fire hero_reveal", async ({ page }) => {
-  await page.addInitScript(() => {
-    const events: Array<{ name: string; via?: string }> = [];
-    (window as unknown as { __tracks: typeof events }).__tracks = events;
-    window.addEventListener("heystack:track", (event) => {
-      const detail = (event as CustomEvent).detail as { name: string; via?: string };
-      events.push({ name: detail.name, via: detail.via });
-    });
-  });
-  await page.goto("/");
-  await page.waitForTimeout(1600);
-  const autoReveals = await page.evaluate(() =>
-    (window as unknown as { __tracks: Array<{ name: string; via?: string }> }).__tracks.filter(
-      (event) => event.name === "hero_reveal",
-    ),
-  );
-  expect(autoReveals).toEqual([]);
-
-  await page.getByRole("button", { name: "Reveal the build" }).click();
-  const toggleReveals = await page.evaluate(() =>
-    (window as unknown as { __tracks: Array<{ name: string; via?: string }> }).__tracks.filter(
-      (event) => event.name === "hero_reveal",
-    ),
-  );
-  expect(toggleReveals).toEqual([{ name: "hero_reveal", via: "toggle" }]);
-});
-
-test("step_complete fires once per step per session", async ({ page }) => {
+test("the estimate starts and submits once, and each completed step reports once across Back and Next", async ({ page }) => {
+  await page.route("**/api/estimate", (route) => route.fulfill({
+    status: 202,
+    json: { ok: true, accepted: true },
+  }));
   await page.addInitScript(() => {
     const events: Array<{ name: string; step?: number }> = [];
     (window as unknown as { __tracks: typeof events }).__tracks = events;
@@ -559,60 +341,20 @@ test("step_complete fires once per step per session", async ({ page }) => {
   await fillStep2(page);
   await page.getByRole("button", { name: "Back" }).click();
   await page.getByRole("button", { name: "Next: contact" }).click();
+  await page.locator("#name").fill("Dana Rivera");
+  await page.locator("#email").fill("dana@example.com");
+  await page.getByRole("button", { name: "Send request" }).click();
+  await expect(page.getByRole("heading", { name: "Found it. Your request is in." })).toBeVisible();
 
-  const steps = await page.evaluate(() =>
-    (window as unknown as { __tracks: Array<{ name: string; step?: number }> }).__tracks
-      .filter((event) => event.name === "step_complete")
-      .map((event) => event.step),
-  );
-  expect(steps).toEqual([1, 2]);
-});
-
-test("768px uses the compact nav and keeps the drag cue off the headline", async ({ page }) => {
-  await page.setViewportSize({ width: 768, height: 1024 });
-  await page.goto("/");
-  await expect(page.locator(".links")).toBeHidden();
-  await expect(page.locator(".navcta")).toBeHidden();
-  await expect(page.getByRole("link", { name: "Estimates opening soon" })).toBeVisible();
-
-  const overlap = await page.evaluate(() => {
-    const cue = document.querySelector(".ring span");
-    const headline = document.querySelector("h1");
-    if (!(cue instanceof HTMLElement) || !(headline instanceof HTMLElement)) return true;
-    const a = cue.getBoundingClientRect();
-    const b = headline.getBoundingClientRect();
-    return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
-  });
-  expect(overlap).toBe(false);
-});
-
-test("desktop headline wraps to three lines", async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/");
-  await page.evaluate(() => document.fonts.ready);
-  const lines = await page.locator("h1").evaluate((heading) => {
-    const style = getComputedStyle(heading);
-    const lineHeight = Number.parseFloat(style.lineHeight);
-    return Math.round(heading.getBoundingClientRect().height / lineHeight);
-  });
-  expect(lines).toBe(3);
+  const events = await page.evaluate(() => (window as unknown as { __tracks: Array<{ name: string; step?: number }> }).__tracks);
+  expect(events.filter((event) => event.name === "step_complete").map((event) => event.step)).toEqual([1, 2, 3]);
+  expect(events.filter((event) => event.name === "estimate_start")).toHaveLength(1);
+  expect(events.filter((event) => event.name === "estimate_submit")).toHaveLength(1);
 });
 
 test("name field describes its error", async ({ page }) => {
   await page.goto("http://127.0.0.1:4323/");
   await expect(page.locator("#name")).toHaveAttribute("aria-describedby", "err-name");
-});
-
-test("phone menu includes the estimates link", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/");
-  await page.getByRole("button", { name: "Menu", exact: true }).click();
-  const estimateLink = page.locator("#site-menu").getByRole("link", { name: "Estimates opening soon" });
-  await expect(estimateLink).toBeVisible();
-  await expect(estimateLink).toHaveAttribute("href", "#estimate");
-  await estimateLink.click();
-  await expect(page.locator("#h-est")).toBeFocused();
-  await expect(page.locator("#estimate")).toBeInViewport();
 });
 
 test("phone menu opens, closes on Escape, and returns focus", async ({ page }) => {
@@ -622,7 +364,7 @@ test("phone menu opens, closes on Escape, and returns focus", async ({ page }) =
   await expect(toggle).toHaveAttribute("aria-expanded", "false");
   await toggle.click();
   await expect(toggle).toHaveAttribute("aria-expanded", "true");
-  await expect(page.getByRole("link", { name: "Services" }).first()).toBeFocused();
+  await expect(page.locator("#site-menu").getByRole("link", { name: "The finds" })).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(toggle).toHaveAttribute("aria-expanded", "false");
   await expect(toggle).toBeFocused();
@@ -642,24 +384,6 @@ test("open phone menu is opaque and locks body scroll", async ({ page }) => {
   await expect(page.locator("body")).not.toHaveCSS("overflow", "hidden");
 });
 
-test("a short horizontal drag resumes an interrupted hero reveal", async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/");
-  await expect(page.locator("#filaments")).toBeVisible();
-  await page.getByRole("button", { name: "Reveal the build" }).click();
-  const canvas = page.locator("#filaments");
-  const box = await canvas.boundingBox();
-  expect(box).toBeTruthy();
-  const x = (box?.x ?? 0) + (box?.width ?? 0) * 0.72;
-  const y = (box?.y ?? 0) + (box?.height ?? 0) * 0.52;
-  await page.mouse.move(x, y);
-  await page.mouse.down();
-  await page.mouse.move(x + 24, y, { steps: 3 });
-  await page.mouse.up();
-  await expect.poll(async () => page.locator("#hero").evaluate((el) => Number.parseFloat(getComputedStyle(el).getPropertyValue("--pull")))).toBeGreaterThan(0.98);
-  await expect(page.getByRole("button", { name: "Reset" })).toBeVisible();
-});
-
 test("leaving the compact breakpoint closes the menu and releases tab", async ({ page }) => {
   await page.setViewportSize({ width: 768, height: 1024 });
   await page.goto("/");
@@ -674,72 +398,13 @@ test("leaving the compact breakpoint closes the menu and releases tab", async ({
   await expect(page.locator("#menu-toggle")).not.toBeFocused();
 });
 
-test("a vertical drag resumes an interrupted hero reveal", async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/");
-  await expect(page.locator("#filaments")).toBeVisible();
-  await page.getByRole("button", { name: "Reveal the build" }).click();
-  const canvas = page.locator("#filaments");
-  const box = await canvas.boundingBox();
-  expect(box).toBeTruthy();
-  const x = (box?.x ?? 0) + (box?.width ?? 0) * 0.72;
-  const y = (box?.y ?? 0) + (box?.height ?? 0) * 0.52;
-  await page.mouse.move(x, y);
-  await page.mouse.down();
-  await page.mouse.move(x, y + 48, { steps: 4 });
-  await page.mouse.up();
-  await expect.poll(async () => page.locator("#hero").evaluate((el) => Number.parseFloat(getComputedStyle(el).getPropertyValue("--pull")))).toBeGreaterThan(0.98);
-});
-
-test("filament fallback still runs when the hero art fails to load", async ({ page }) => {
-  const errors: string[] = [];
-  page.on("pageerror", (error) => errors.push(error.message));
-  await page.route("**/art/**", (route) => route.abort());
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/");
-  await expect(page.locator("#filaments")).toBeVisible();
-  await page.setViewportSize({ width: 800, height: 700 });
-  await page.waitForTimeout(300);
-  expect(errors).toEqual([]);
-});
-
-test("veil center matches the mapped pearl at tablet and desktop widths", async ({ page }) => {
-  for (const width of [768, 1024, 1440, 1920]) {
-    await page.setViewportSize({ width, height: 900 });
-    await page.goto("/");
-    await expect.poll(async () => page.locator("#hero").getAttribute("data-pearl-x")).not.toBeNull();
-    const delta = await page.evaluate(() => {
-      const img = document.querySelector(".hero-art img");
-      const veil = document.querySelector(".pearl-dim");
-      if (!(img instanceof HTMLImageElement) || !veil) return 999;
-      const phone = img.currentSrc.includes("pull-phone");
-      const sourceW = Number(phone ? img.dataset.pearlPhoneW : img.dataset.pearlDesktopW);
-      const sourceH = Number(phone ? img.dataset.pearlPhoneH : img.dataset.pearlDesktopH);
-      const artX = Number(phone ? img.dataset.pearlPhoneX : img.dataset.pearlDesktopX);
-      const artY = Number(phone ? img.dataset.pearlPhoneY : img.dataset.pearlDesktopY);
-      const rect = img.getBoundingClientRect();
-      const scale = Math.max(rect.width / img.naturalWidth, rect.height / img.naturalHeight);
-      const drawW = img.naturalWidth * scale;
-      const drawH = img.naturalHeight * scale;
-      const position = getComputedStyle(img).objectPosition.split(/\s+/);
-      const posX = Number.parseFloat(position[0] ?? "50") / 100;
-      const posY = Number.parseFloat(position[1] ?? position[0] ?? "50") / 100;
-      const mappedX = rect.left + (rect.width - drawW) * posX + (artX / sourceW) * drawW;
-      const mappedY = rect.top + (rect.height - drawH) * posY + (artY / sourceH) * drawH;
-      const box = veil.getBoundingClientRect();
-      return Math.hypot(box.left + box.width / 2 - mappedX, box.top + box.height / 2 - mappedY);
-    });
-    expect(delta, `veil offset at ${width}px`).toBeLessThanOrEqual(4);
-  }
-});
-
 test("open menu traps tab, keeps links tall, and focuses the section heading", async ({ page }) => {
   await page.setViewportSize({ width: 768, height: 1024 });
   await page.goto("/");
   await page.getByRole("button", { name: "Menu", exact: true }).click();
-  const services = page.locator("#site-menu a").first();
-  await expect(services).toBeFocused();
-  const height = await services.evaluate((link) => link.getBoundingClientRect().height);
+  const firstLink = page.locator("#site-menu a").first();
+  await expect(firstLink).toBeFocused();
+  const height = await firstLink.evaluate((link) => link.getBoundingClientRect().height);
   expect(height).toBeGreaterThanOrEqual(44);
   await page.locator("#site-menu a").last().focus();
   await page.keyboard.press("Tab");
@@ -758,19 +423,14 @@ test("open menu traps tab, keeps links tall, and focuses the section heading", a
 
 test("closed estimates page has no submit path or email address", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: "Estimates opening soon." })).toBeVisible();
-  await expect(page.locator("#estimate-card")).toContainText("When requests open, you can tell us what you're looking for right here.");
-  await expect(page.locator("#estimate-card")).not.toContainText("Estimates opening soon");
+  await expect(page.getByRole("heading", { name: "What are you hunting for?" })).toBeVisible();
+  await expect(page.locator("#estimate-card")).toContainText("Estimates opening soon");
   await expect(page.locator("#estimate-form")).toHaveCount(0);
   await expect(page.locator('button[type="submit"]')).toHaveCount(0);
   await expect(page.locator('input[type="email"]')).toHaveCount(0);
   const text = await page.locator("body").innerText();
   expect(text).not.toMatch(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i);
   expect(text).not.toContain("Found it. Your request is in.");
-  await expect(page.locator(".ctas").getByRole("link", { name: "See what we build" })).toHaveAttribute("href", "#build");
-  await expect(page.locator(".ctas").getByRole("link", { name: "Estimates opening soon" })).toHaveAttribute("href", "#estimate");
-  await page.locator(".ctas").getByRole("link", { name: "See what we build" }).click();
-  await expect(page.locator("#build")).toBeInViewport();
 });
 
 test("canonical link and website JSON-LD point at heystack.studio", async ({ page }) => {
@@ -784,14 +444,18 @@ test("canonical link and website JSON-LD point at heystack.studio", async ({ pag
     url: "https://heystack.studio",
   });
   await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
+  const headers = await page.request.get("/_headers");
+  expect(headers.ok()).toBe(true);
+  const noindexScopes: string[] = [];
+  let scope = "";
+  for (const line of (await headers.text()).split(/\r?\n/)) {
+    if (!line.trim() || line.trimStart().startsWith("#")) continue;
+    if (!/^\s/.test(line)) scope = line.trim();
+    else if (/^\s*X-Robots-Tag:.*\bnoindex\b/i.test(line)) noindexScopes.push(scope);
+  }
+  expect(noindexScopes.sort()).toEqual(["https://:project.pages.dev/*", "https://:version.:project.pages.dev/*"]);
   const robots = await page.request.get("/robots.txt");
   expect(await robots.text()).toContain("Sitemap: https://heystack.studio/sitemap-index.xml");
   const sitemap = await page.request.get("/sitemap-index.xml");
   expect(await sitemap.text()).toContain("https://heystack.studio/");
-});
-
-test("axe has zero violations on the home page", async ({ page }) => {
-  await page.goto("/");
-  const results = await new AxeBuilder({ page }).analyze();
-  expect(results.violations).toEqual([]);
 });

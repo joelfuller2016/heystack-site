@@ -1,6 +1,6 @@
 # Heystack splash site
 
-Marketing site for [heystack.studio](https://heystack.studio). Built with Astro (static output). Hero filaments and the estimate form are the only interactive pieces.
+Marketing site for [heystack.studio](https://heystack.studio), built with Astro static output and vanilla TypeScript. The home page follows a sewing needle from a stack of gold hay into a three-slot collector’s case.
 
 The repo is public. Never commit secrets, `.env` files, or `.dev.vars`. Copy `.env.example` only if you need a local flag file.
 
@@ -70,7 +70,7 @@ npm run lighthouse
 
 `POST /api/estimate` returns **503** unless `ESTIMATE_DELIVERY_ENABLED` is exactly `true`. The 503 body says estimates are opening soon and that the request was not received. JSON and HTML callers both get that status.
 
-When delivery is `true`, the handler validates the payload, rejects the honeypot, and returns **202**. A request whose `Accept` header asks for JSON gets JSON. A plain form post gets a simple HTML confirmation or error page with a link back to the form. It does not send email.
+When delivery is `true`, the handler validates the payload, rejects the honeypot, and returns **202** for a valid request. A request whose `Accept` header asks for JSON gets JSON. A plain form post gets a simple HTML confirmation or error page with a link back to the form. It does not send email.
 
 - `PUBLIC_ESTIMATES_OPEN` unset or not `true`: the built page shows the opening-soon section. The 3-step form is omitted.
 - `PUBLIC_ESTIMATES_OPEN=true`: the current 3-step form is built into the page. Playwright runs those form tests against that build.
@@ -100,7 +100,10 @@ https://:version.:project.pages.dev/*
 
 Events are first-party `CustomEvent`s named `heystack:track`, and `sendBeacon` to `/api/events` when that endpoint is set.
 
-- `hero_reveal` fires only for a visitor action: `{ via: "gesture" }` or `{ via: "toggle" }`. The idle partial reveal does not fire `hero_reveal`.
+- `hero_reveal` fires when the visitor activates “Replay the find”, with `via: "replay"`.
+- `case_in_view` fires the first time the collector’s case enters the viewport, including with reduced motion.
+- `kanbanflow_card_click` fires on each activation of “How it works”. Its `expanded` field records the resulting disclosure state.
+- `estimate_click` fires on each estimate link activation. Its `source` is `hero`, `nav`, `case_slot03`, `footer`, or `sticky`. The existing `cta_click` event also records CTA location.
 - `step_complete` fires once per step per page session. Back and Next on a step that already completed do not fire it again.
 
 ## TODO-JOEL
@@ -110,10 +113,12 @@ These notes stay out of the rendered page. HTML comments mark the same items in 
 - Confirm the reply-time promise before showing “Reply within 1 business day”.
 - Confirm budget ranges on the estimate form. The select stays, with a neutral label.
 - Confirm public inboxes (`quotes@heystack.studio`, `hello@heystack.studio`) before showing them.
-- Add real case studies, then set `PUBLIC_SHOW_CASE_STUDIES=true`. The section stays off by default. No clients, stats, or testimonials are invented.
+- Add a second find when there is a real project to show.
 - Approve the estimate delivery destination, then wire Cloudflare Email Routing.
 - Confirm KanbanFlow wording if the public description should change.
 
 ## Design notes
 
-Built from `design-source/mockup-c-pull.html` and the Pull art, not the Figma export. Estimate flow follows the HTML mockup plus the lantern prototype logic, with progressive enhancement and a 202-only confirmation. The public launch build keeps that form behind `PUBLIC_ESTIMATES_OPEN`.
+Round 3 follows `heystack-the-case-prototype.html` and the supplied needle photographs. The phone art uses a tighter crop to keep the entire image below both hero buttons. Reduced motion shows the lit hay and the placed needle immediately. The case describes KanbanFlow on the page because its board requires sign-in.
+
+After `npm run build`, `npm run screenshots` captures the full page, hero, case, services and estimate at 390, 768 and 1440 pixels in `docs/screenshots/`. To capture another local build, set `PREVIEW_URL` to its preview address.

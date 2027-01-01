@@ -11,13 +11,15 @@ export default defineConfig({
   },
   webServer: [
     {
-      command: "npm run build && npm run preview",
+      command: "npm run build && npm run preview -- --ignore-lock",
+      env: { PUBLIC_ESTIMATES_OPEN: "false" },
       url: "http://127.0.0.1:4321",
       reuseExistingServer: !process.env.CI,
       timeout: 120_000,
     },
     {
-      command: "PUBLIC_ESTIMATES_OPEN=true npx astro build --outDir dist-estimates-open && python3 -m http.server 4323 --bind 127.0.0.1 --directory dist-estimates-open",
+      command: "npx astro build --outDir dist-estimates-open && npx astro preview --outDir dist-estimates-open --host 127.0.0.1 --port 4323 --ignore-lock",
+      env: { PUBLIC_ESTIMATES_OPEN: "true" },
       url: "http://127.0.0.1:4323",
       reuseExistingServer: !process.env.CI,
       timeout: 120_000,
