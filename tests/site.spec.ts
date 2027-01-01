@@ -536,6 +536,23 @@ test("open phone menu is opaque and locks body scroll", async ({ page }) => {
   await expect(page.locator("body")).not.toHaveCSS("overflow", "hidden");
 });
 
+test("a vertical drag resumes an interrupted hero reveal", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  await expect(page.locator("#filaments")).toBeVisible();
+  await page.getByRole("button", { name: "Reveal the build" }).click();
+  const canvas = page.locator("#filaments");
+  const box = await canvas.boundingBox();
+  expect(box).toBeTruthy();
+  const x = (box?.x ?? 0) + (box?.width ?? 0) * 0.72;
+  const y = (box?.y ?? 0) + (box?.height ?? 0) * 0.52;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x, y + 48, { steps: 4 });
+  await page.mouse.up();
+  await expect.poll(async () => page.locator("#hero").evaluate((el) => Number.parseFloat(getComputedStyle(el).getPropertyValue("--pull")))).toBeGreaterThan(0.98);
+});
+
 test("filament fallback still runs when the hero art fails to load", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));

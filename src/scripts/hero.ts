@@ -45,6 +45,7 @@ if (canvas instanceof HTMLCanvasElement && hero && toggle instanceof HTMLButtonE
   let dragStartX = 0;
   let dragStartY = 0;
   let dragBase = 0;
+  let resumeTarget = 0;
   let dragAxis: "none" | "x" | "y" = "none";
   let animFrom = 0;
   let animTo = 0;
@@ -611,6 +612,7 @@ if (canvas instanceof HTMLCanvasElement && hero && toggle instanceof HTMLButtonE
     dragStartX = event.clientX;
     dragStartY = event.clientY;
     dragBase = pull;
+    resumeTarget = targetPull;
     animating = false;
     canvas.setPointerCapture(event.pointerId);
   });
@@ -641,6 +643,8 @@ if (canvas instanceof HTMLCanvasElement && hero && toggle instanceof HTMLButtonE
     } else if (dragAxis === "x") {
       if (pull >= completeAt) reveal("gesture", 1);
       else animateTo(dragBase);
+    } else {
+      animateTo(resumeTarget);
     }
     dragging = false;
     dragAxis = "none";
