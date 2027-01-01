@@ -58,8 +58,9 @@ if (canvas instanceof HTMLCanvasElement && hero && toggle instanceof HTMLButtonE
   const golds = ["#E8C98A", "#CDB27A", "#F0D7A2", "#B8945A"];
 
   function particleCount(): number {
+    if (window.innerWidth <= 640) return 160;
     const area = window.innerWidth * window.innerHeight;
-    return Math.max(300, Math.min(600, Math.round(area / 2800)));
+    return Math.max(220, Math.min(360, Math.round(area / 4200)));
   }
 
   function placePearl(): void {
@@ -77,7 +78,7 @@ if (canvas instanceof HTMLCanvasElement && hero && toggle instanceof HTMLButtonE
   }
 
   function resize(): void {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, window.innerWidth <= 640 ? 1 : 1.5);
     canvas.width = Math.floor(canvas.clientWidth * dpr);
     canvas.height = Math.floor(canvas.clientHeight * dpr);
     ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -337,7 +338,7 @@ if (canvas instanceof HTMLCanvasElement && hero && toggle instanceof HTMLButtonE
     const swirl = swirlDir();
     const spin = Math.atan2(swirl.y, swirl.x);
     const phone = window.innerWidth <= 640;
-    const crossings = phone ? 54 : 78;
+    const crossings = phone ? 42 : 64;
     for (let i = 0; i < crossings; i += 1) {
       const angle = spin + (i / crossings) * Math.PI + (hash(i, 1.7) - 0.5) * 0.35;
       const reach = radius * (0.72 + hash(i, 4.2) * 0.28);
@@ -345,8 +346,8 @@ if (canvas instanceof HTMLCanvasElement && hero && toggle instanceof HTMLButtonE
       const dir = { x: Math.cos(angle), y: Math.sin(angle) };
       const normal = { x: -dir.y, y: dir.x };
       const points: Point[] = [];
-      for (let step = 0; step <= 20; step += 1) {
-        const t = step / 20;
+      for (let step = 0; step <= 14; step += 1) {
+        const t = step / 14;
         const along = (t - 0.5) * reach * 2;
         const curve = Math.sin(t * Math.PI) * bow;
         points.push({
@@ -361,13 +362,13 @@ if (canvas instanceof HTMLCanvasElement && hero && toggle instanceof HTMLButtonE
         veil: true,
       });
     }
-    const spirals = phone ? 28 : 40;
+    const spirals = phone ? 20 : 32;
     for (let i = 0; i < spirals; i += 1) {
       const points: Point[] = [];
       const start = spin + (i / spirals) * Math.PI * 2;
       const reach = radius * (0.85 + hash(i, 3.3) * 0.15);
-      for (let step = 0; step <= 22; step += 1) {
-        const t = step / 22;
+      for (let step = 0; step <= 16; step += 1) {
+        const t = step / 16;
         const angle = start + t * 2.8;
         const dist = reach * (1 - t * 0.9);
         points.push({
@@ -486,6 +487,7 @@ if (canvas instanceof HTMLCanvasElement && hero && toggle instanceof HTMLButtonE
       ctx.stroke();
     }
     for (const speck of specks) {
+      if (animating) break;
       const strand = strands[speck.strand];
       if (!strand) continue;
       const point = parted(pointOn(strand, speck.t));
@@ -508,7 +510,7 @@ if (canvas instanceof HTMLCanvasElement && hero && toggle instanceof HTMLButtonE
         pull = animTo;
         animating = false;
         if (animTo >= 0.99) {
-          driftUntil = performance.now() + 1400;
+          driftUntil = performance.now() + 700;
           shimmer();
         }
       }
