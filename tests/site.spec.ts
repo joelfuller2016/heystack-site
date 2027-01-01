@@ -345,6 +345,32 @@ test("phone sticky bar leaves the how-we-work steps clear", async ({ page }) => 
   expect(clear).toBe(true);
 });
 
+test("focusing the last estimate field leaves it above the sticky bar", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.locator("#estimate").scrollIntoViewIfNeeded();
+  await fillStep1(page);
+  await fillStep2(page);
+  await page.locator("#services").scrollIntoViewIfNeeded();
+  const bar = page.locator("#sticky-cta");
+  await expect(bar).toBeVisible();
+  await expect.poll(async () => page.evaluate(() => getComputedStyle(document.documentElement).scrollPaddingBottom)).not.toBe("0px");
+  await page.locator("#company").focus();
+  await expect(page.locator("#company")).toBeFocused();
+  await expect.poll(async () => page.evaluate(() => {
+    const field = document.getElementById("company");
+    const sticky = document.getElementById("sticky-cta");
+    if (!field || !sticky) return false;
+    const fieldBox = field.getBoundingClientRect();
+    const barBox = sticky.getBoundingClientRect();
+    const barVisible = !sticky.hasAttribute("hidden") && sticky.classList.contains("is-visible");
+    const inView = fieldBox.top >= 0 && fieldBox.bottom <= window.innerHeight + 1;
+    if (!inView) return false;
+    if (!barVisible) return true;
+    return fieldBox.bottom <= barBox.top + 1;
+  })).toBe(true);
+});
+
 test("sticky estimate bar shows after the hero and hides on the estimate section", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");

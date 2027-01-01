@@ -60,6 +60,13 @@ if (sticky && hero && estimate) {
     sticky.classList.toggle("is-visible", show);
     sticky.toggleAttribute("hidden", !show);
     document.body.classList.toggle("has-sticky-cta", show);
+    document.documentElement.classList.toggle("has-sticky-cta", show);
+    if (show) {
+      const clearance = Math.ceil(sticky.getBoundingClientRect().height + 16);
+      document.documentElement.style.scrollPaddingBottom = `${clearance}px`;
+    } else {
+      document.documentElement.style.scrollPaddingBottom = "";
+    }
   };
 
   new IntersectionObserver(([entry]) => {
