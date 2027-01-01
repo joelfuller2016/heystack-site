@@ -1,8 +1,10 @@
 ---
 const estimatesOpen = import.meta.env.PUBLIC_ESTIMATES_OPEN === "true";
-const label = estimatesOpen ? "Get a free estimate" : "Estimates opening soon";
+const href = estimatesOpen ? "#estimate" : "#build";
+const label = estimatesOpen ? "Get a free estimate" : "See what we build";
+const hideTarget = estimatesOpen ? "#estimate" : "#build";
 ---
 
-<div class="sticky-cta" id="sticky-cta" hidden>
-  <a href="#estimate" data-cta="sticky">{label}</a>
+<div class="sticky-cta" id="sticky-cta" data-hide={hideTarget} hidden>
+  <a href={href} data-cta="sticky">{label}</a>
 </div>

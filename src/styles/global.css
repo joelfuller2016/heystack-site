@@ -309,6 +309,19 @@ h2 {
   filter: brightness(calc(0.3 + var(--pull, 0) * 0.7));
 }
 
+.strand-shade {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 58% 78% at 100% 0%,
+    rgba(5, 5, 7, calc(0.62 * (1 - var(--pull, 0)))),
+    rgba(5, 5, 7, calc(0.42 * (1 - var(--pull, 0)))) 48%,
+    transparent 82%
+  );
+}
+
 .hero-shade {
   position: absolute;
   inset: 0;
@@ -1072,6 +1085,14 @@ legend {
     object-position: center bottom;
   }
 
+  .strand-shade {
+    background: radial-gradient(
+      ellipse 78% 34% at 86% 0%,
+      rgba(5, 5, 7, calc(0.42 * (1 - var(--pull, 0)))),
+      transparent 76%
+    );
+  }
+
   .hero-shade {
     background: linear-gradient(180deg, rgba(5, 5, 7, 0.62), transparent 42%, transparent 72%, var(--bg));
   }
@@ -1207,6 +1228,10 @@ legend {
 @media (prefers-reduced-motion: reduce) {
   .hero-art img {
     filter: none;
+  }
+
+  .strand-shade {
+    background: none;
   }
 
   .pearl-dim,

@@ -1,7 +1,12 @@
 ---
 const estimatesOpen = import.meta.env.PUBLIC_ESTIMATES_OPEN === "true";
-const estimateCta = estimatesOpen ? "Get a free estimate" : "Estimates opening soon";
-const navCta = estimatesOpen ? "Get an estimate" : "Estimates";
+const primaryCta = estimatesOpen
+  ? { href: "#estimate", label: "Get a free estimate" }
+  : { href: "#build", label: "See what we build" };
+const secondaryCta = estimatesOpen
+  ? { href: "#services", label: "Services" }
+  : { href: "#estimate", label: "Estimates opening soon" };
+const navCta = estimatesOpen ? "Get an estimate" : "Estimates opening soon";
 ---
 
 <header class="hero" id="hero">
@@ -66,6 +71,7 @@ const navCta = estimatesOpen ? "Get an estimate" : "Estimates";
   <div class="hero-shade" aria-hidden="true"></div>
   <div class="pearl-dim" aria-hidden="true"></div>
   <canvas id="filaments" aria-hidden="true"></canvas>
+  <div class="strand-shade" aria-hidden="true"></div>
   <div class="pearl-bloom" aria-hidden="true"></div>
   <div class="pearl-shimmer" aria-hidden="true"></div>
   <div class="ring" aria-hidden="true"><span>Drag to pull back the hay</span></div>
@@ -82,8 +88,8 @@ const navCta = estimatesOpen ? "Get an estimate" : "Estimates";
       <span class="short">.NET &amp; AI development, Azure cloud, integrations and IT consulting.</span>
     </p>
     <div class="ctas">
-      <a class="btn" href="#estimate" data-cta="hero">{estimateCta}</a>
-      <a class="btn2" href="#services">Services</a>
+      <a class="btn" href={primaryCta.href} data-cta="hero">{primaryCta.label}</a>
+      <a class="btn2" href={secondaryCta.href} data-cta="hero-secondary">{secondaryCta.label}</a>
     </div>
   </div>
 

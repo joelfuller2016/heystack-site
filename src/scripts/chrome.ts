@@ -86,7 +86,7 @@ document.addEventListener("keydown", (event) => {
 
 const sticky = document.getElementById("sticky-cta");
 const hero = document.getElementById("hero");
-const estimate = document.getElementById("estimate");
+const hideTarget = sticky?.dataset.hide ? document.querySelector(sticky.dataset.hide) : document.getElementById("estimate");
 
 document.querySelectorAll<HTMLElement>("[data-cta]").forEach((el) => {
   el.addEventListener("click", () => {
@@ -94,12 +94,12 @@ document.querySelectorAll<HTMLElement>("[data-cta]").forEach((el) => {
   });
 });
 
-if (sticky && hero && estimate) {
+if (sticky && hero && hideTarget) {
   let heroVisible = true;
-  let estimateVisible = false;
+  let targetVisible = false;
 
   const sync = () => {
-    const show = !heroVisible && !estimateVisible;
+    const show = !heroVisible && !targetVisible;
     sticky.classList.toggle("is-visible", show);
     sticky.toggleAttribute("hidden", !show);
     document.body.classList.toggle("has-sticky-cta", show);
@@ -118,9 +118,9 @@ if (sticky && hero && estimate) {
   }, { threshold: 0.15 }).observe(hero);
 
   new IntersectionObserver(([entry]) => {
-    estimateVisible = Boolean(entry?.isIntersecting);
+    targetVisible = Boolean(entry?.isIntersecting);
     sync();
-  }, { threshold: 0 }).observe(estimate);
+  }, { threshold: 0 }).observe(hideTarget);
 
   sync();
 }

@@ -697,11 +697,7 @@ if (canvas instanceof HTMLCanvasElement && hero && toggle instanceof HTMLButtonE
   }
 
   canvas.addEventListener("pointerup", endPointer);
-  canvas.addEventListener("pointercancel", () => {
-    if (dragging) animateTo(resumeTarget);
-    dragging = false;
-    dragAxis = "none";
-  });
+  canvas.addEventListener("pointercancel", endPointer);
   canvas.addEventListener("lostpointercapture", (event) => {
     if (dragging) endPointer(event);
   });
