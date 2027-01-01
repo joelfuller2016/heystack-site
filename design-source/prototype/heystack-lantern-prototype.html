@@ -1,0 +1,166 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Heystack: software, AI &amp; IT services (EXAMPLE prototype)</title>
+<meta name="description" content="EXAMPLE prototype. Heystack builds custom .NET and AI software, Azure cloud and DevOps, systems integrations and IT consulting.">
+<link rel="preload" as="image" href="lantern-1600.webp" media="(min-width:641px)" fetchpriority="high">
+<link rel="preload" as="image" href="lantern-phone-720.webp" media="(max-width:640px)" fetchpriority="high">
+<style>
+/* Fonts: Fraunces, Hanken Grotesk, JetBrains Mono (Google Fonts, free). Prototype uses locally installed copies with system fallbacks. */
+*{box-sizing:border-box;margin:0;padding:0}html{-webkit-font-smoothing:antialiased;scroll-behavior:smooth}
+:root{--bg:#060A14;--ink:#F4ECDC;--mut:#A9B0C0;--gold:#F2B950;--line:rgba(244,236,220,.12);--x:8%;--y:20%;--r:0px}
+body{background:var(--bg);color:var(--ink);font-family:'Hanken Grotesk',system-ui,sans-serif}
+button,input,textarea{font:inherit;color:inherit}a{color:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:6px}
+.skip{position:absolute;left:-999px;top:0;z-index:50;background:var(--gold);color:#1d1305;padding:10px 14px}.skip:focus{left:12px;top:40px}
+.exbar{height:28px;display:flex;align-items:center;gap:10px;padding:0 24px;font:500 11px/1 'JetBrains Mono',monospace;background:#0B1020;color:var(--mut);position:relative;z-index:6}.exb{background:var(--gold);color:#1a1205;padding:3px 7px;border-radius:4px;font-weight:700}
+.exs{font:600 9.5px/1 'JetBrains Mono',monospace;letter-spacing:.06em;padding:2px 5px;border-radius:3px;border:1px solid currentColor;color:var(--gold);margin-left:4px;vertical-align:middle}
+.nav{position:absolute;top:28px;left:0;right:0;z-index:5;display:flex;align-items:center;justify-content:space-between;padding:24px 48px}
+.logo{font-family:'Fraunces',Georgia,serif;font-size:26px;font-weight:600;letter-spacing:-.02em;text-decoration:none}.logo span{font-style:italic;font-weight:300;color:var(--gold)}
+.links{display:flex;gap:30px;list-style:none}.links a{color:var(--mut);text-decoration:none;font-size:15px}.links a:hover{color:var(--ink)}
+.navcta{border:1px solid rgba(242,185,80,.5);color:var(--gold);border-radius:999px;padding:10px 18px;font-size:14px;font-weight:600;text-decoration:none}
+/* HERO */
+.hero{position:relative;height:min(900px,100svh);min-height:640px;overflow:hidden;isolation:isolate}
+.hero picture img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:62% 70%;z-index:-3}
+.night{position:absolute;inset:0;z-index:-2;background:rgba(3,6,14,.86);transition:opacity 1.1s ease;
+ -webkit-mask-image:radial-gradient(circle at var(--x) var(--y),transparent 0,transparent var(--r),#000 calc(var(--r) + 220px));mask-image:radial-gradient(circle at var(--x) var(--y),transparent 0,transparent var(--r),#000 calc(var(--r) + 220px))}
+.hero.found .night{opacity:.6}
+.shade{position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(6,10,20,.9) 0%,rgba(6,10,20,.62) 36%,rgba(6,10,20,0) 62%),linear-gradient(0deg,var(--bg) 0%,rgba(6,10,20,0) 24%);pointer-events:none}
+#motes{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.glint{position:absolute;z-index:1;width:160px;height:160px;margin:-80px 0 0 -80px;pointer-events:none;opacity:0;transform:scale(.3) rotate(-20deg);transition:opacity .4s ease,transform .5s cubic-bezier(.2,.9,.3,1.4)}
+.glint::before,.glint::after{content:"";position:absolute;left:50%;top:50%;width:160px;height:2px;margin:-1px 0 0 -80px;background:linear-gradient(90deg,transparent,#fff 45%,#fff 55%,transparent);border-radius:2px}.glint::after{transform:rotate(90deg)}
+.glint i{position:absolute;inset:50px;border-radius:50%;background:radial-gradient(circle,#fff 0 8%,rgba(255,225,160,.75) 22%,rgba(242,185,80,.25) 45%,transparent 70%)}
+.hero.found .glint{opacity:1;transform:scale(1) rotate(0)}
+.hcopy{position:absolute;left:48px;top:clamp(150px,27vh,250px);max-width:640px;z-index:3}
+.eyebrow{font:500 12px/1 'JetBrains Mono',monospace;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);display:flex;align-items:center;gap:12px}.eyebrow::before{content:"";width:34px;height:1px;background:var(--gold)}
+h1{font-family:'Fraunces',Georgia,serif;font-weight:350;font-size:clamp(44px,6vw,86px);line-height:.98;letter-spacing:-.035em;margin-top:24px;font-variation-settings:"opsz" 144,"SOFT" 60}
+h1 .find{font-style:italic;color:var(--gold);font-weight:300;display:inline-block;transition:opacity .6s ease .15s,transform .6s cubic-bezier(.2,.8,.2,1) .15s,text-shadow 1s ease}
+.hero:not(.found) h1 .find{opacity:.16;transform:translateY(.08em)}.hero.found h1 .find{text-shadow:0 0 40px rgba(242,185,80,.4)}
+.sub{margin-top:24px;font-size:19px;line-height:1.55;color:#D5D1C8;max-width:540px}
+.ctas{display:flex;gap:14px;margin-top:34px;align-items:center;flex-wrap:wrap}
+.btn{display:inline-block;border:0;cursor:pointer;background:linear-gradient(180deg,#F7C766,#E9A53A);color:#1d1305;font-weight:700;border-radius:999px;padding:17px 28px;font-size:16px;text-decoration:none;box-shadow:0 10px 40px -10px rgba(242,185,80,.7),inset 0 1px 0 rgba(255,255,255,.5);transition:transform .15s ease,box-shadow .2s ease}.btn:hover{transform:translateY(-2px);box-shadow:0 16px 50px -10px rgba(242,185,80,.85),inset 0 1px 0 rgba(255,255,255,.5)}.btn:active{transform:translateY(0)}
+.btn2{color:var(--ink);font-size:16px;padding:14px 4px;text-decoration:none;border-bottom:1px solid var(--line)}
+.replay{position:absolute;z-index:4;right:48px;bottom:100px;background:rgba(6,10,20,.55);border:1px solid var(--line);color:var(--mut);border-radius:999px;padding:9px 14px;font:500 12px 'JetBrains Mono',monospace;cursor:pointer;backdrop-filter:blur(6px)}.replay:hover{color:var(--ink)}
+.hint{position:absolute;z-index:4;right:48px;bottom:146px;font:500 11px 'JetBrains Mono',monospace;letter-spacing:.08em;color:var(--mut);opacity:0;transition:opacity .6s}.hero.found .hint{opacity:.85}
+.trust{position:absolute;z-index:3;left:48px;right:48px;bottom:36px;display:flex;gap:40px;flex-wrap:wrap;font-size:13px;color:var(--mut);border-top:1px solid var(--line);padding-top:18px;list-style:none}.trust b{color:var(--ink);font-weight:600}
+/* SECTIONS */
+.wrap{max-width:1240px;margin:0 auto;padding:0 48px}.sec{padding:120px 0;content-visibility:auto;contain-intrinsic-size:auto 800px}
+.kick{font:500 12px 'JetBrains Mono',monospace;letter-spacing:.18em;color:var(--gold);text-transform:uppercase}
+h2{font-family:'Fraunces',Georgia,serif;font-weight:350;font-size:clamp(36px,4.2vw,56px);line-height:1.02;letter-spacing:-.03em;margin-top:16px;max-width:780px}h2 em{font-style:italic;color:var(--gold)}
+.svcs{display:grid;grid-template-columns:repeat(6,1fr);gap:18px;margin-top:52px}.svc{grid-column:span 2;position:relative;padding:32px 28px 34px;border-radius:22px;background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.012));border:1px solid var(--line);overflow:hidden;transition:border-color .3s,transform .3s}
+.svc:nth-child(4),.svc:nth-child(5){grid-column:span 3}.svc::after{content:"";position:absolute;width:240px;height:240px;right:-90px;top:-90px;background:radial-gradient(circle,rgba(242,185,80,.22),transparent 65%);transition:transform .5s}.svc:hover{border-color:rgba(242,185,80,.45);transform:translateY(-3px)}.svc:hover::after{transform:scale(1.5)}
+.n{font:500 12px 'JetBrains Mono',monospace;color:var(--gold)}.svc h3{font-family:'Fraunces',Georgia,serif;font-weight:450;font-size:26px;margin-top:36px}.svc p{margin-top:12px;color:var(--mut);line-height:1.6}
+.cap{display:grid;grid-template-columns:1fr 1.1fr;gap:80px;align-items:center}.cap ul{list-style:none;border-top:1px solid var(--line)}.cap li{font-family:'Fraunces',Georgia,serif;font-size:32px;font-weight:300;padding:17px 0;border-bottom:1px solid var(--line);letter-spacing:-.02em}
+.proof{margin-top:32px;padding:20px 22px;border:1px dashed rgba(242,185,80,.35);border-radius:16px;color:var(--mut)}.proof b{color:var(--ink);font-family:'Fraunces',Georgia,serif;font-size:22px;font-weight:500;display:block;margin:6px 0 4px}.plab{font:500 11px 'JetBrains Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.steps{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);margin-top:56px;position:relative}.steps::before{content:"";position:absolute;left:0;right:0;top:21px;height:1px;background:linear-gradient(90deg,var(--gold),rgba(242,185,80,.1))}
+.steps li{padding-right:32px;position:relative}.sn{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--bg);border:1px solid var(--gold);color:var(--gold);font-family:'Fraunces',Georgia,serif;font-size:18px;position:relative}.steps li:last-child .sn{background:var(--gold);color:#1d1305;box-shadow:0 0 30px rgba(242,185,80,.6)}.steps h3{font-family:'Fraunces',Georgia,serif;font-weight:450;font-size:22px;margin-top:24px}.steps p{color:var(--mut);margin-top:10px;line-height:1.55}
+/* QUOTE */
+.quote{padding:120px 0;background:radial-gradient(ellipse 60% 70% at 78% 50%,rgba(242,185,80,.15),transparent 70%),#080D1A;border-top:1px solid var(--line)}
+.qgrid{display:grid;grid-template-columns:1fr 1fr;gap:72px;align-items:center}
+.qcard{background:rgba(14,20,36,.92);border:1px solid rgba(242,185,80,.28);border-radius:26px;padding:36px;box-shadow:0 40px 120px -30px rgba(242,185,80,.35);min-height:440px}
+.qprog{list-style:none;display:flex;gap:22px;margin-bottom:24px;font-size:13px}.qprog li{display:flex;align-items:center;gap:8px;color:var(--mut)}.qprog li[aria-current],.qprog li.done{color:var(--ink)}.qprog span{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;border:1px solid var(--gold);color:var(--gold)}.qprog li[aria-current] span,.qprog li.done span{background:var(--gold);color:#1d1305}
+.qh{font-family:'Fraunces',Georgia,serif;font-weight:400;font-size:26px;line-height:1.15}.qh:focus{outline:none}.qhint{margin-top:6px;color:var(--mut);font-size:15px}
+fieldset{border:0}legend{font-size:14px;font-weight:600;margin-top:16px}.chips{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 6px}
+.chip{cursor:pointer;border-radius:999px;padding:11px 16px;font-size:15px;background:none;border:1px solid rgba(244,236,220,.22);transition:background .15s,border-color .15s,transform .1s}.chip:hover{border-color:rgba(242,185,80,.6)}.chip:active{transform:scale(.97)}
+.chip[aria-pressed=true],.chip[aria-checked=true]{background:rgba(242,185,80,.16);border-color:var(--gold);color:#FFE2A8}.chip[aria-pressed=true]::before,.chip[aria-checked=true]::before{content:"✓ "}.chips.sm .chip{padding:9px 13px;font-size:14px}
+label.fl{display:block;font-size:14px;font-weight:600;margin-top:16px}.fl textarea,.fl input{display:block;width:100%;margin-top:8px;border-radius:12px;padding:13px 14px;font-weight:400;font-size:16px;resize:vertical;background:#0A0F1E;border:1px solid var(--line)}.fl textarea:focus,.fl input:focus{border-color:var(--gold);outline:none;box-shadow:0 0 0 3px rgba(242,185,80,.25)}
+.opt{font-weight:400;color:var(--mut)}.err{color:#FFB4A0;font-size:14px;margin-top:8px;min-height:20px}
+.qnav{display:flex;justify-content:space-between;align-items:center;margin-top:22px;gap:12px}.qmeta{font-size:13px;color:var(--mut)}
+.qbtn{border:0;border-radius:999px;padding:14px 22px;font-weight:700;font-size:15px;cursor:pointer;background:linear-gradient(180deg,#F7C766,#E9A53A);color:#1d1305}.qback{background:none;border:0;cursor:pointer;font-size:15px;color:var(--mut);padding:12px 4px}.qback:hover{color:var(--ink)}
+.qpromise{list-style:none;display:grid;gap:12px;margin-top:26px;font-size:15px}.qpromise li::before{content:"✦";margin-right:10px;color:var(--gold)}
+.qdone{text-align:center;padding:30px 6px}.qdone p{margin:14px auto 20px;max-width:420px;line-height:1.55;color:#D5D1C8}
+.spark{width:120px;height:120px;margin:0 auto 14px;position:relative}.spark::before,.spark::after{content:"";position:absolute;left:0;right:0;top:50%;height:2px;margin-top:-1px;background:linear-gradient(90deg,transparent,#fff,transparent)}.spark::after{transform:rotate(90deg)}.spark i{position:absolute;inset:30px;border-radius:50%;background:radial-gradient(circle,#fff 0 10%,rgba(255,220,150,.8) 25%,transparent 70%);animation:pop .7s cubic-bezier(.2,.9,.3,1.4)}
+@keyframes pop{from{transform:scale(.2);opacity:0}to{transform:scale(1);opacity:1}}
+.step-in{animation:stepin .32s cubic-bezier(.2,.8,.2,1)}@keyframes stepin{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
+.foot{display:flex;justify-content:space-between;align-items:center;padding:36px 48px;border-top:1px solid var(--line);color:var(--mut);font-size:14px;flex-wrap:wrap;gap:10px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (max-width:640px){.nav{padding:18px 22px}.links,.navcta{display:none}.hero{height:100svh;min-height:700px}.hero picture img{object-position:center bottom}
+.shade{background:linear-gradient(180deg,rgba(6,10,20,.78) 0%,rgba(6,10,20,.4) 52%,rgba(6,10,20,.05) 70%,var(--bg) 100%)}.hcopy{left:22px;right:22px;top:112px}.sub{font-size:16.5px;margin-top:16px}.long{display:none}
+.ctas{flex-direction:column;align-items:stretch;margin-top:24px}.btn,.btn2{text-align:center}.trust{display:none}.replay{right:auto;left:22px;bottom:24px}.hint{display:none}.exbar .ext{display:none}
+.wrap{padding:0 22px}.sec,.quote{padding:80px 0}.svcs{grid-template-columns:1fr}.svc,.svc:nth-child(4),.svc:nth-child(5){grid-column:auto}.svc h3{margin-top:20px}.cap,.qgrid{grid-template-columns:1fr;gap:36px}.cap li{font-size:25px}.steps{grid-template-columns:1fr;gap:28px}.steps::before{display:none}.qcard{padding:24px 18px}}
+@media (min-width:641px){.short{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}#motes{display:none}}
+</style></head><body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="exbar" role="note"><span class="exb">EXAMPLE</span><span class="ext">Heystack round 2 prototype · Lantern · placeholder copy, nothing is submitted</span></div>
+<header class="hero" id="hero">
+ <nav class="nav" aria-label="Main"><a class="logo" href="#hero" aria-label="Heystack home">Hey<span>stack</span></a><ul class="links"><li><a href="#services">Services</a></li><li><a href="#build">What we build</a></li><li><a href="#how">How we work</a></li><li><a href="#work">Work</a></li></ul><a class="navcta" href="#estimate" data-est>Get an estimate</a></nav>
+ <picture><source media="(max-width:640px)" srcset="lantern-phone-720.webp"><img src="lantern-1600.webp" alt="" fetchpriority="high" width="1600" height="900" decoding="async"></picture>
+ <div class="night" aria-hidden="true"></div><div class="shade" aria-hidden="true"></div><canvas id="motes" aria-hidden="true"></canvas><div class="glint" aria-hidden="true"><i></i></div>
+ <div class="hcopy"><p class="eyebrow"><span class="long">Software · AI · Cloud · IT services</span><span class="short">Software &amp; IT studio</span></p>
+ <h1>Somewhere in the stack is the fix. <span class="find">We find it.</span></h1>
+ <p class="sub"><span class="long">Heystack builds custom .NET and AI software, runs Azure cloud and DevOps, connects your business systems and gives straight IT advice. You bring the problem. We bring back the solution you were looking for all along.</span><span class="short">Custom .NET &amp; AI software, Azure cloud, integrations and IT consulting. We find the fix you've been looking for.</span></p>
+ <div class="ctas"><a class="btn" href="#estimate" data-est>Get a free estimate</a><a class="btn2" href="#services">See what we do ↓</a></div></div>
+ <p class="hint" aria-hidden="true">Move your light across the field</p>
+ <button class="replay" id="replay" type="button">↻ Replay the find</button>
+ <ul class="trust"><li><b>.NET &amp; AI</b> development</li><li><b>Azure</b> cloud &amp; DevOps</li><li><b>Integrations</b> incl. HR &amp; payroll</li><li><b>IT consulting</b> &amp; roadmaps</li></ul>
+</header>
+<main id="main">
+<section class="sec" id="services" aria-labelledby="h-svc"><div class="wrap"><p class="kick">Services</p><h2 id="h-svc">Five ways we <em>find</em> the fix.</h2><div class="svcs"><article class="svc"><span class="n">01</span><h3>Custom software & .NET</h3><p>Web apps, APIs and internal tools built on .NET, made to be maintained, not just launched.</p></article><article class="svc"><span class="n">02</span><h3>AI that earns its keep</h3><p>Assistants, document processing and automations wired into the way your team already works.</p></article><article class="svc"><span class="n">03</span><h3>Azure cloud & DevOps</h3><p>Migrations, Azure DevOps pipelines, and cost and reliability tune-ups for what you already run.</p></article><article class="svc"><span class="n">04</span><h3>Systems integrations</h3><p>HR, payroll and business systems (Paylocity and others) connected so data is entered once.</p></article><article class="svc"><span class="n">05</span><h3>IT consulting</h3><p>Architecture reviews, tech roadmaps and an honest second opinion before you spend.</p></article></div></div></section>
+<section class="sec" id="build" style="padding-top:10px" aria-labelledby="h-build"><div class="wrap cap"><div><p class="kick">What we build</p><h2 id="h-build">Built for the problem you <em>actually</em> have.</h2><div class="proof" id="work"><span class="plab">Work we've built</span><b>KanbanFlow</b>A kanban board app built in-house by the Heystack team. <span class="exs">Client case studies: EXAMPLE placeholder</span></div></div><ul><li>Internal dashboards</li><li>Customer portals</li><li>API & data integrations</li><li>AI copilots for your team</li><li>Automated reporting</li><li>Cloud migrations</li></ul></div></section>
+<section class="sec" id="how" style="padding-top:20px" aria-labelledby="h-how"><div class="wrap"><p class="kick">How we work</p><h2 id="h-how">From the search to <em>the find.</em></h2><ol class="steps"><li><span class="sn" aria-hidden="true">1</span><h3>Tell us what you're hunting for</h3><p>A short request. No call needed to get started.</p></li><li><span class="sn" aria-hidden="true">2</span><h3>We search it out</h3><p>Discovery, scope and a clear estimate before any work starts.</p></li><li><span class="sn" aria-hidden="true">3</span><h3>We build in the open</h3><p>Small releases and regular demos, so you're never left guessing.</p></li><li><span class="sn" aria-hidden="true">4</span><h3>You've found it</h3><p>Launch, handoff and support, and you keep the code.</p></li></ol></div></section>
+<section class="quote" id="estimate" aria-labelledby="h-est"><div class="wrap qgrid"><div><p class="kick">Free estimate</p><h2 id="h-est">Tell us what you're <em>looking for.</em></h2><p class="sub" style="color:var(--mut)">Three short steps, about two minutes. A real person reads every request.</p>
+<ul class="qpromise"><li>Free estimate, no obligation</li><li>Reply within 1 business day <span class="exs">EXAMPLE</span></li><li>Prefer email? <a href="mailto:quotes@heystack.studio">quotes@heystack.studio</a> <span class="exs">EXAMPLE</span></li></ul></div>
+<div class="qcard" id="qcard"></div></div></section>
+</main>
+<footer class="foot"><span class="logo">Hey<span>stack</span></span><span><a href="mailto:hello@heystack.studio">hello@heystack.studio</a> <span class="exs">EXAMPLE</span></span><span>© 2027 Heystack</span></footer>
+<p class="sr" aria-live="polite" id="live"></p>
+<script>
+(()=>{
+const hero=document.getElementById('hero'),img=hero.querySelector('img'),glint=hero.querySelector('.glint'),cv=document.getElementById('motes'),root=document.documentElement;
+const mq=matchMedia('(prefers-reduced-motion: reduce)');let reduce=mq.matches;
+// glint position in image space (fraction of natural image) for desktop / phone art
+const G={d:{fx:.742,fy:.655,px:.62,py:.70},p:{fx:.616,fy:.725,px:.5,py:1}};
+let gx=0,gy=0;
+function placeGlint(){const r=hero.getBoundingClientRect(),ph=innerWidth<=640,g=ph?G.p:G.d,iw=ph?720:1600,ih=ph?1280:900;const s=Math.max(r.width/iw,r.height/ih),w=iw*s,h=ih*s,ox=(r.width-w)*g.px,oy=(r.height-h)*g.py;gx=ox+w*g.fx;gy=oy+h*g.fy;glint.style.left=gx+'px';glint.style.top=gy+'px';}
+function setLamp(x,y,rad){root.style.setProperty('--x',x+'px');root.style.setProperty('--y',y+'px');root.style.setProperty('--r',rad+'px');}
+let anim=0;
+function find(){placeGlint();hero.classList.remove('found');cancelAnimationFrame(anim);
+ if(reduce){hero.classList.add('found');setLamp(gx,gy,320);return;}
+ const r=hero.getBoundingClientRect(),sx=r.width*.12,sy=r.height*.15,t0=performance.now(),D=2200; // under 5 s (WCAG 2.2.2)
+ const step=t=>{const k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3);
+  const x=sx+(gx-sx)*e+Math.sin(e*Math.PI)*-r.width*.06,y=sy+(gy-sy)*e-Math.sin(e*Math.PI)*r.height*.18;setLamp(x,y,60+e*90);
+  if(k<1)anim=requestAnimationFrame(step);else{hero.classList.add('found');lampFollow=true;}};
+ lampFollow=false;anim=requestAnimationFrame(step);}
+let lampFollow=false;
+hero.addEventListener('pointermove',e=>{if(!lampFollow||reduce)return;const r=hero.getBoundingClientRect();setLamp(e.clientX-r.left,e.clientY-r.top,150);});
+hero.addEventListener('pointerleave',()=>{if(lampFollow&&!reduce)setLamp(gx,gy,150);});
+document.getElementById('replay').addEventListener('click',find);
+addEventListener('resize',()=>{placeGlint();if(hero.classList.contains('found'))setLamp(gx,gy,reduce?320:150);});
+mq.addEventListener('change',()=>{reduce=mq.matches;find();motes();});
+// dust motes: ~70 particles, capped DPR, paused offscreen and in reduced motion
+let ctx,parts=[],mo=0,vis=true;
+function motes(){cancelAnimationFrame(mo);if(reduce)return;const d=Math.min(devicePixelRatio||1,1.5);cv.width=cv.clientWidth*d;cv.height=cv.clientHeight*d;ctx=cv.getContext('2d');ctx.setTransform(d,0,0,d,0,0);
+ parts=Array.from({length:innerWidth<=640?40:70},()=>({x:Math.random()*cv.clientWidth,y:Math.random()*cv.clientHeight,r:.4+Math.random()*1.4,v:.08+Math.random()*.25,a:Math.random()*6.28}));
+ const loop=()=>{if(!vis){mo=requestAnimationFrame(loop);return;}ctx.clearRect(0,0,cv.clientWidth,cv.clientHeight);const lx=parseFloat(getComputedStyle(root).getPropertyValue('--x')),ly=parseFloat(getComputedStyle(root).getPropertyValue('--y'));
+  for(const p of parts){p.a+=.01;p.x+=Math.cos(p.a)*.15;p.y-=p.v;if(p.y<-5){p.y=cv.clientHeight+5;p.x=Math.random()*cv.clientWidth;}const dd=Math.hypot(p.x-lx,p.y-ly),l=Math.max(.06,1-dd/320);ctx.fillStyle='rgba(255,214,140,'+(l*.85).toFixed(3)+')';ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,6.28);ctx.fill();}
+  mo=requestAnimationFrame(loop);};mo=requestAnimationFrame(loop);}
+new IntersectionObserver(([e])=>{vis=e.isIntersecting;}).observe(hero);
+const start=()=>{find();motes();};img.complete?start():img.addEventListener('load',start,{once:true});
+// ---------- QUOTE FLOW (no real submission) ----------
+const card=document.getElementById('qcard'),live=document.getElementById('live');
+const S={step:1,services:[],desc:'',budget:'',name:'',email:'',company:''};
+const SERV=['Custom app','AI & automation','Azure / cloud','Integration','IT consulting','Not sure yet'],BUD=['Under $5k','$5k–15k','$15k–50k','$50k+','Not sure'];
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function prog(){return '<ol class="qprog" aria-label="Progress">'+['Service','Project','Contact'].map((s,i)=>'<li class="'+(i+1<S.step?'done':'')+'"'+(i+1===S.step?' aria-current="step"':'')+'><span>'+(i+1<S.step?'✓':i+1)+'</span>'+s+'</li>').join('')+'</ol>';}
+function render(focus){let h='';
+ if(S.step===1)h=prog()+'<h3 class="qh" tabindex="-1">What are you looking for?</h3><p class="qhint" id="h1d">Pick any that fit. You can change this later.</p><div class="chips" role="group" aria-labelledby="h1d">'+SERV.map(s=>'<button type="button" class="chip" aria-pressed="'+S.services.includes(s)+'" data-s="'+s+'">'+esc(s)+'</button>').join('')+'</div><p class="err" id="e1" role="alert"></p><div class="qnav"><span class="qmeta">Step 1 of 3 · about a minute</span><button type="button" class="qbtn" data-next>Next: your project →</button></div>';
+ if(S.step===2)h=prog()+'<h3 class="qh" tabindex="-1">Tell us about it</h3><label class="fl">What\'s the problem or idea?<textarea id="desc" rows="4" aria-describedby="e2" placeholder="e.g. Our payroll export and scheduling app don\'t talk, so HR re-keys hours every Friday.">'+esc(S.desc)+'</textarea></label><p class="err" id="e2" role="alert"></p><fieldset><legend>Rough budget <span class="opt">(optional)</span></legend><div class="chips sm" role="radiogroup">'+BUD.map(b=>'<button type="button" role="radio" class="chip" aria-checked="'+(S.budget===b)+'" data-b="'+b+'">'+esc(b)+'</button>').join('')+'</div></fieldset><div class="qnav"><button type="button" class="qback" data-back>← Back</button><button type="button" class="qbtn" data-next>Next: contact →</button></div>';
+ if(S.step===3)h=prog()+'<h3 class="qh" tabindex="-1">Where should we send the estimate?</h3><label class="fl">Name<input id="nm" autocomplete="name" value="'+esc(S.name)+'"></label><label class="fl">Work email<input id="em" type="email" autocomplete="email" inputmode="email" aria-describedby="e3" value="'+esc(S.email)+'"></label><p class="err" id="e3" role="alert"></p><label class="fl">Company <span class="opt">(optional)</span><input id="co" autocomplete="organization" value="'+esc(S.company)+'"></label><div class="qnav"><button type="button" class="qback" data-back>← Back</button><button type="button" class="qbtn" data-send>Send request</button></div>';
+ if(S.step===4)h='<div class="qdone"><div class="spark" aria-hidden="true"><i></i></div><h3 class="qh" tabindex="-1">Found it. Your request is in.</h3><p>Thanks'+(S.name?', '+esc(S.name.split(' ')[0]):'')+'. We\'ll reply within <b>1 business day</b> <span class="exs">EXAMPLE</span> with questions or a first estimate. (Prototype: nothing was sent.)</p><button type="button" class="qbtn" data-share>Know someone who\'s still searching? Share Heystack</button><p class="err" id="sh" style="color:var(--mut)"></p><button type="button" class="qback" data-reset>Start another request</button></div>';
+ card.innerHTML=h;card.firstElementChild.classList.add('step-in');if(focus)card.querySelector('.qh').focus();}
+card.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.s){const s=t.dataset.s,i=S.services.indexOf(s);i<0?S.services.push(s):S.services.splice(i,1);t.setAttribute('aria-pressed',i<0);document.getElementById('e1').textContent='';return;}
+ if(t.dataset.b){S.budget=S.budget===t.dataset.b?'':t.dataset.b;card.querySelectorAll('[data-b]').forEach(b=>b.setAttribute('aria-checked',b.dataset.b===S.budget));return;}
+ if('back' in t.dataset){save();S.step--;render(true);return;}
+ if('next' in t.dataset){save();if(S.step===1&&!S.services.length){document.getElementById('e1').textContent='Pick at least one, or choose "Not sure yet".';return;}
+  if(S.step===2&&S.desc.trim().length<10){document.getElementById('e2').textContent='A sentence or two is plenty.';document.getElementById('desc').focus();return;}
+  S.step++;render(true);live.textContent='Step '+S.step+' of 3';return;}
+ if('send' in t.dataset){save();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(S.email)){document.getElementById('e3').textContent='Please enter an email we can reply to, like name@company.com.';document.getElementById('em').focus();return;}S.step=4;render(true);return;}
+ if('share' in t.dataset){const d={title:'Heystack',text:'Found a studio for software, AI and IT help.',url:location.href};if(navigator.share)navigator.share(d).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(d.url).then(()=>document.getElementById('sh').textContent='Link copied. Pass the find on.');return;}
+ if('reset' in t.dataset){Object.assign(S,{step:1,services:[],desc:'',budget:''});render(true);}
+});
+function save(){const g=id=>document.getElementById(id);if(g('desc'))S.desc=g('desc').value;if(g('nm'))S.name=g('nm').value;if(g('em'))S.email=g('em').value;if(g('co'))S.company=g('co').value;}
+document.querySelectorAll('[data-est]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();document.getElementById('estimate').scrollIntoView({behavior:reduce?'auto':'smooth'});setTimeout(()=>card.querySelector('.qh').focus({preventScroll:true}),reduce?0:600);}));
+render(false);
+window.__heystack={S,render};
+})();
+</script></body></html>
