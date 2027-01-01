@@ -35,14 +35,18 @@ try {
   const chrome = await chromeLauncher.launch({
     chromeFlags: ["--headless", "--no-sandbox", "--disable-gpu"],
   });
-  const result = await lighthouse(url, {
-    port: chrome.port,
-    output: "json",
-    onlyCategories: ["performance", "accessibility"],
-    formFactor: "mobile",
-    screenEmulation: { mobile: true, width: 390, height: 844, deviceScaleFactor: 2, disabled: false },
-  });
-  await chrome.kill();
+  let result;
+  try {
+    result = await lighthouse(url, {
+      port: chrome.port,
+      output: "json",
+      onlyCategories: ["performance", "accessibility"],
+      formFactor: "mobile",
+      screenEmulation: { mobile: true, width: 390, height: 844, deviceScaleFactor: 2, disabled: false },
+    });
+  } finally {
+    await chrome.kill();
+  }
 
   const lhr = result?.lhr;
   if (!lhr) throw new Error("Lighthouse returned no result");

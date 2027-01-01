@@ -113,14 +113,20 @@ if (canvas instanceof HTMLCanvasElement && hero && toggle instanceof HTMLButtonE
     target.drawImage(img, dx, dy, drawW, drawH);
   }
 
+  function samplingSize(): void {
+    const phone = window.innerWidth <= 640;
+    flowW = phone ? 72 : 128;
+    const canvasW = canvas.clientWidth || 1;
+    const canvasH = canvas.clientHeight || 1;
+    flowH = Math.max(32, Math.round(flowW * (canvasH / canvasW)));
+  }
+
   function sampleArt(): boolean {
     const img = document.querySelector(".hero-art img");
     if (!(img instanceof HTMLImageElement) || !img.complete || img.naturalWidth === 0) {
       return false;
     }
-    const phone = window.innerWidth <= 640;
-    flowW = phone ? 72 : 128;
-    flowH = phone ? 128 : 72;
+    samplingSize();
     const off = document.createElement("canvas");
     off.width = flowW;
     off.height = flowH;
@@ -171,9 +177,7 @@ if (canvas instanceof HTMLCanvasElement && hero && toggle instanceof HTMLButtonE
   }
 
   function buildCurlFlow(): void {
-    const phone = window.innerWidth <= 640;
-    flowW = phone ? 72 : 128;
-    flowH = phone ? 128 : 72;
+    samplingSize();
     const size = flowW * flowH;
     lum = new Float32Array(size);
     flowX = new Float32Array(size);
