@@ -536,6 +536,18 @@ test("open phone menu is opaque and locks body scroll", async ({ page }) => {
   await expect(page.locator("body")).not.toHaveCSS("overflow", "hidden");
 });
 
+test("filament fallback still runs when the hero art fails to load", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.route("**/art/**", (route) => route.abort());
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await expect(page.locator("#filaments")).toBeVisible();
+  await page.setViewportSize({ width: 800, height: 700 });
+  await page.waitForTimeout(300);
+  expect(errors).toEqual([]);
+});
+
 test("axe has zero violations on the home page", async ({ page }) => {
   await page.goto("/");
   const results = await new AxeBuilder({ page }).analyze();

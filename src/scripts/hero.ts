@@ -197,6 +197,7 @@ if (canvas instanceof HTMLCanvasElement && hero && toggle instanceof HTMLButtonE
 
   function buildCurlFlow(): void {
     samplingSize();
+    const phone = window.innerWidth <= 640;
     const size = flowW * flowH;
     lum = new Float32Array(size);
     flowX = new Float32Array(size);
