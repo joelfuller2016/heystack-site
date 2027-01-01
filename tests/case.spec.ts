@@ -4,7 +4,6 @@ interface Metric {
   name: string;
   source?: string;
   location?: string;
-  via?: string;
 }
 
 declare global {
@@ -44,6 +43,26 @@ for (const [state, url] of [["closed", "/"], ["open", "http://127.0.0.1:4323/"]]
     await recordMetrics(page);
     await page.goto(url);
 
+    const next = page.locator("#case article").nth(1);
+    if (state === "closed") {
+      const chip = next.locator(".case-status");
+      await expect(chip).toBeVisible();
+      await expect(chip).toContainText("In the works");
+      await expect(chip).toHaveCSS("border-top-width", "0px");
+      await expect(next.locator(".case-status-note")).toHaveText("We're building the next find now.");
+      await expect(next.locator("a, button")).toHaveCount(0);
+    } else {
+      const link = next.getByRole("link", { name: "Tell us what you're looking for" });
+      await page.locator("#kanbanflow-toggle").focus();
+      await page.keyboard.press("Tab");
+      await expect(link).toBeFocused();
+      await expect(link).toHaveCSS("outline-style", "solid");
+      expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+      await page.keyboard.press("Enter");
+      await expect(page.locator("#estimate-form")).toBeInViewport();
+      expect(await metrics(page, "estimate_click")).toEqual([{ name: "estimate_click", source: "case_slot02" }]);
+    }
+
     const clicks = [
       { source: "hero", link: page.locator(".ctas").getByRole("link", { name: "Start an estimate" }) },
       { source: "nav", link: page.locator("#site-menu").getByRole("link", { name: "Estimate", exact: true }) },
@@ -51,7 +70,7 @@ for (const [state, url] of [["closed", "/"], ["open", "http://127.0.0.1:4323/"]]
       { source: "case_slot03", link: page.locator("#case article").nth(2).getByRole("link") },
       { source: "footer", link: page.locator("footer").getByRole("link", { name: /estimate/i }) },
     ];
-    const expected: string[] = [];
+    const expected: string[] = state === "open" ? ["case_slot02"] : [];
     const estimate = page.locator("#estimate");
     const destination = state === "open" ? page.locator("#estimate-form") : estimate.getByText(/Estimates opening soon/i).first();
     for (const { source, link } of clicks) {
@@ -113,7 +132,6 @@ test("the page introduces the studio, the three finds, five services and four st
   await expect(finds.nth(0)).toContainText(/Find No\. 01/i);
   await expect(finds.nth(0).getByText("Live", { exact: true })).toBeVisible();
   await expect(finds.nth(1)).toContainText(/Find No\. 02/i);
-  await expect(finds.nth(1).locator("a, button")).toHaveCount(0);
   await expect(finds.nth(2)).toContainText(/Find No\. 03/i);
   await expect(page.locator("#services ol > li h3")).toHaveText([
     "Custom software & .NET", "AI that earns its keep", "Azure cloud & DevOps", "Systems integrations", "IT consulting",
@@ -172,14 +190,12 @@ test("reduced motion immediately shows the find and places the needle before scr
   await page.goto("/", { waitUntil: "domcontentloaded" });
   // Read a snapshot at DOM readiness, without an assertion retry that could mask a delayed reveal.
   const initial = await page.evaluate(() => ({
-    hunting: document.querySelector("#hero")!.classList.contains("hunting"),
+    veilOpacity: getComputedStyle(document.querySelector(".veil")!).opacity,
     tagOpacity: getComputedStyle(document.querySelector("#tag")!).opacity,
     needleTransform: getComputedStyle(document.querySelector("#find-01 .pin svg")!).transform,
     animated: Array.from(document.querySelectorAll(".glint, .veil, #tag")).some((el) => el.getAnimations().length > 0),
   }));
-  expect(initial).toEqual({ hunting: false, tagOpacity: "1", needleTransform: "none", animated: false });
-  await expect(page.locator("#hstat")).toContainText(/Found.*KanbanFlow/i);
-  await expect(page.locator("#replay")).toBeHidden();
+  expect(initial).toEqual({ veilOpacity: "0", tagOpacity: "1", needleTransform: "none", animated: false });
   expect(await metrics(page, "case_in_view")).toHaveLength(0);
   await page.locator("#case").scrollIntoViewIfNeeded();
   await expect.poll(() => metrics(page, "case_in_view")).toHaveLength(1);
@@ -200,7 +216,7 @@ test("the initial glint and hay reveal finish in about 900ms", async ({ page }) 
     });
   });
   await page.goto("/");
-  await expect(page.locator("#hstat")).toContainText(/Found.*KanbanFlow/i);
+  await expect(page.locator("#tag")).toHaveCSS("opacity", "1");
   const { glint, veil } = await page.evaluate(() => window.revealAnimations);
   expect(glint.opacity).toContain(1);
   expect(glint.duration).toBeLessThan(veil.duration);
@@ -209,12 +225,12 @@ test("the initial glint and hay reveal finish in about 900ms", async ({ page }) 
   expect(veil.opacity[0]).toBe(1);
   expect(veil.opacity.at(-1)).toBe(0);
   await expect(page.locator(".veil")).toHaveCSS("opacity", "0");
-  await expect(page.locator("#tag")).toHaveCSS("opacity", "1");
+  await expect(page.locator(".glint")).toHaveCSS("opacity", "0");
 });
 
 test("the glint stays on the photographed needle eye and its tag stays inside the viewport", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  for (const width of [390, 768, 1024, 1440, 1920]) {
+  for (const width of [360, 390, 430, 640, 768, 1024, 1440, 1920]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/");
     const print = await page.locator(".hero-art img").boundingBox();
@@ -222,13 +238,15 @@ test("the glint stays on the photographed needle eye and its tag stays inside th
     const tag = await page.locator("#tag").boundingBox();
     if (!print || !glint || !tag) throw new Error(`Missing hero artwork at ${width}px`);
     // Coordinates of the eye in the supplied desktop image and the cropped phone image.
-    const x = width === 390 ? 406 / 720 : 1204 / 1600;
-    const y = width === 390 ? 180 / 768 : 319 / 900;
+    const x = width <= 640 ? 406 / 720 : 1204 / 1600;
+    const y = width <= 640 ? 180 / 768 : 319 / 900;
     const eyeX = print.x + x * print.width;
     const eyeY = print.y + y * print.height;
     expect(Math.abs(glint.x + glint.width / 2 - eyeX)).toBeLessThan(2);
     expect(Math.abs(glint.y + glint.height / 2 - eyeY)).toBeLessThan(2);
-    if (width === 390) {
+    if (width <= 640) {
+      expect(print.width).toBeGreaterThanOrEqual(width * 1.2);
+      expect(glint.width).toBeGreaterThanOrEqual(80);
       // On phones the tag sits below the glint so it does not cover the glint's rays.
       expect(tag.y).toBeGreaterThanOrEqual(glint.y + glint.height);
     } else {
@@ -237,20 +255,6 @@ test("the glint stays on the photographed needle eye and its tag stays inside th
     expect(tag.x).toBeGreaterThanOrEqual(0);
     expect(tag.x + tag.width).toBeLessThanOrEqual(width);
   }
-});
-
-test("replay is keyboard operable and only a deliberate replay reports a hero reveal", async ({ page }) => {
-  await recordMetrics(page);
-  await page.goto("/");
-  const status = page.locator("#hstat");
-  await expect(status).toContainText(/Found.*KanbanFlow/i);
-  expect(await metrics(page, "hero_reveal")).toHaveLength(0);
-  const replay = page.getByRole("button", { name: /Replay the find/i });
-  await replay.focus();
-  await page.keyboard.press("Enter");
-  await expect(status).toContainText(/Searching/i);
-  await expect(status).toContainText(/Found.*KanbanFlow/i);
-  expect(await metrics(page, "hero_reveal")).toEqual([{ name: "hero_reveal", via: "replay" }]);
 });
 
 test("slot 01 slides into its pin on first view and stays placed on return", async ({ page }) => {
@@ -301,7 +305,11 @@ test("the KanbanFlow disclosure is keyboard reachable and records one event per 
   await page.keyboard.press("Enter");
   await expect(toggle).toHaveAttribute("aria-expanded", "true");
   await expect(details).toBeVisible();
-  expect((await details.innerText()).trim().length).toBeGreaterThan(10);
+  await expect(details.getByRole("listitem")).toHaveText([
+    "Every task on one board, from to-do to done.",
+    "See who has each task at a glance.",
+    "Each task keeps its history, so nothing gets lost.",
+  ]);
   expect(await metrics(page, "kanbanflow_card_click")).toHaveLength(1);
   await page.keyboard.press("Space");
   await expect(toggle).toHaveAttribute("aria-expanded", "false");
@@ -336,7 +344,7 @@ test("a short phone viewport places the needle when the first slot comes into vi
 test.describe("without JavaScript", () => {
   test.use({ javaScriptEnabled: false, viewport: { width: 360, height: 640 } });
 
-  test("the compact nav, private-board description and estimate destination remain usable", async ({ page }) => {
+  test("the compact nav, KanbanFlow details and estimate destination remain usable", async ({ page }) => {
     await page.goto("/");
     const links = page.locator("#site-menu");
     await expect(links.getByRole("link")).toHaveCount(4);

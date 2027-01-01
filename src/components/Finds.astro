@@ -1,14 +1,17 @@
 ---
 import "../styles/case.css";
 
+const estimatesOpen = import.meta.env.PUBLIC_ESTIMATES_OPEN === "true";
 const openSlots = [
   {
     number: "02",
+    action: estimatesOpen ? "Tell us what you're looking for" : null,
     title: "Next find in the works",
     description: "We're pulling the next one out of the stack now.",
   },
   {
     number: "03",
+    action: "Start an estimate",
     title: "This one could be yours.",
     description: "Tell us what you've been hunting for. We'll help you find and build the needle for your business.",
   },
@@ -59,9 +62,11 @@ const openSlots = [
             </button>
             <span class="live-dot">Live</span>
           </div>
-          <p class="find-details" id="kanbanflow-details">
-            Team members sign in to a private board. They can see who owns each task and follow its progress as it moves across the board.
-          </p>
+          <ul class="find-details" id="kanbanflow-details">
+            <li>Every task on one board, from to-do to done.</li>
+            <li>See who has each task at a glance.</li>
+            <li>Each task keeps its history, so nothing gets lost.</li>
+          </ul>
         </article>
 
         {openSlots.map((slot) => (
@@ -75,11 +80,16 @@ const openSlots = [
             <p class="find-number">Find No. {slot.number}</p>
             <h3 id={`find-${slot.number}-title`}>{slot.title}</h3>
             <p class="find-description">{slot.description}</p>
-            {slot.number === "03" && (
-              <div class="slot-actions">
-                <a class="case-button" href="#estimate" data-cta="case_slot03">Start an estimate <span aria-hidden="true">→</span></a>
-              </div>
-            )}
+            <div class="slot-actions">
+              {slot.action ? (
+                <a class="case-button" href="#estimate" data-cta={`case_slot${slot.number}`}>{slot.action} <span aria-hidden="true">→</span></a>
+              ) : (
+                <span class="case-status-group">
+                  <span class="case-status"><span class="case-status-dot" aria-hidden="true"></span>In the works</span>
+                  <span class="case-status-note">We're building the next find now.</span>
+                </span>
+              )}
+            </div>
           </article>
         ))}
       </div>

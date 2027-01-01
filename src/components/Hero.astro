@@ -39,8 +39,8 @@ import { desktopSizes, needleSrcset } from "../layouts/needle";
   <div class="hero-frame">
     <div class="hero-print">
       <picture class="hero-art">
-        <source media="(max-width: 640px)" type="image/avif" srcset={needleSrcset("phone", "avif")} sizes="100vw" width="720" height="768" />
-        <source media="(max-width: 640px)" type="image/webp" srcset={needleSrcset("phone", "webp")} sizes="100vw" width="720" height="768" />
+        <source media="(max-width: 640px)" type="image/avif" srcset={needleSrcset("phone", "avif")} sizes="125vw" width="720" height="768" />
+        <source media="(max-width: 640px)" type="image/webp" srcset={needleSrcset("phone", "webp")} sizes="125vw" width="720" height="768" />
         <source media="(max-width: 640px)" srcset="/art/needle-phone-720.jpg" width="720" height="768" />
         <source type="image/avif" srcset={needleSrcset("desktop", "avif")} sizes={desktopSizes} width="1600" height="900" />
         <source type="image/webp" srcset={needleSrcset("desktop", "webp")} sizes={desktopSizes} width="1600" height="900" />
@@ -53,11 +53,6 @@ import { desktopSizes, needleSrcset } from "../layouts/needle";
       </a>
     </div>
     <div class="hero-spot" aria-hidden="true"></div>
-  </div>
-
-  <div class="hunt-hint">
-    <span aria-live="polite" id="hstat">Searching the stack…</span>
-    <button id="replay" type="button" hidden><span aria-hidden="true">↻</span> Replay the find</button>
   </div>
 </header>
 

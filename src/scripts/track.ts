@@ -2,7 +2,6 @@ export type TrackName =
   | "estimate_start"
   | "step_complete"
   | "estimate_submit"
-  | "hero_reveal"
   | "case_in_view"
   | "kanbanflow_card_click"
   | "estimate_click"
