@@ -1,0 +1,143 @@
+---
+const services = [
+  "Custom app",
+  "AI & automation",
+  "Azure / cloud",
+  "Integration",
+  "IT consulting",
+  "Not sure yet",
+];
+---
+
+<section class="quote" id="estimate" aria-labelledby="h-est">
+  <div class="wrap qgrid">
+    <div>
+      <p class="kick">Free estimate</p>
+      <h2 id="h-est">Tell us what you're <em class="grad">looking for.</em></h2>
+      <p class="sub">Three short steps. A person reads every request.</p>
+      <ul class="qpromise">
+        <li>Free estimate, no obligation</li>
+        <li>
+          Reply within 1 business day
+          <span class="todo-joel">TODO-JOEL: confirm reply time</span>
+        </li>
+        <li>
+          Prefer email? quotes@heystack.studio
+          <span class="todo-joel">TODO-JOEL: confirm public inbox</span>
+        </li>
+      </ul>
+    </div>
+
+    <div class="qcard" id="estimate-card">
+      <form class="estimate-form" id="estimate-form" method="post" action="/api/estimate">
+        <p class="qmeta js-only" id="step-live" aria-live="polite">Step 1 of 3</p>
+        <ol class="qprog js-only" aria-label="Progress">
+          <li aria-current="step"><span>1</span>Service</li>
+          <li><span>2</span>Project</li>
+          <li><span>3</span>Contact</li>
+        </ol>
+
+        <fieldset data-step="1" class="is-active">
+          <legend class="qh">What are you looking for?</legend>
+          <p class="qhint">Pick any that fit. You can change this later.</p>
+          <div class="chips">
+            {services.map((service) => (
+              <label class="chip">
+                <input type="checkbox" name="services" value={service} />
+                <span>{service}</span>
+              </label>
+            ))}
+          </div>
+          <p class="err" id="err-services" role="alert"></p>
+          <div class="qnav js-only">
+            <button class="qback" type="button" data-back="true" disabled>Back</button>
+            <button class="qbtn" type="button" data-next="true">Next: your project</button>
+          </div>
+        </fieldset>
+
+        <fieldset data-step="2">
+          <legend class="qh" tabindex="-1">Tell us about it</legend>
+          <label class="fl" for="description">What's the problem or idea?</label>
+          <textarea id="description" name="description" required minlength="10" rows="4" aria-describedby="desc-help err-description"></textarea>
+          <div class="help" id="desc-help">
+            Two examples you can start from:
+            <ul>
+              <li>Our payroll export and scheduling app don't talk, so HR re-keys hours every Friday.</li>
+              <li>We need a small internal dashboard on Azure that replaces a weekly spreadsheet.</li>
+            </ul>
+          </div>
+          <p class="err" id="err-description" role="alert"></p>
+          <label class="fl" for="budget">
+            Rough budget <span class="opt">(optional)</span>
+            <span class="todo-joel">TODO-JOEL: confirm budget ranges</span>
+          </label>
+          <select id="budget" name="budget">
+            <option value="">No range selected</option>
+            <option>Under $5k</option>
+            <option>$5k–15k</option>
+            <option>$15k–50k</option>
+            <option>$50k+</option>
+            <option>Not sure</option>
+          </select>
+          <div class="qnav js-only">
+            <button class="qback" type="button" data-back="true">Back</button>
+            <button class="qbtn" type="button" data-next="true">Next: contact</button>
+          </div>
+        </fieldset>
+
+        <fieldset data-step="3">
+          <legend class="qh" tabindex="-1">Where should we send the estimate?</legend>
+          <label class="fl" for="name">Name</label>
+          <input id="name" name="name" autocomplete="name" required />
+          <p class="err" id="err-name" role="alert"></p>
+          <label class="fl" for="email">Work email</label>
+          <input id="email" name="email" type="email" autocomplete="email" inputmode="email" required aria-describedby="err-email" />
+          <p class="err" id="err-email" role="alert"></p>
+          <label class="fl" for="company">Company <span class="opt">(optional)</span></label>
+          <input id="company" name="company" autocomplete="organization" />
+
+          <div class="hp" aria-hidden="true">
+            <label for="website">Website</label>
+            <input id="website" name="website" type="text" tabindex="-1" autocomplete="off" />
+          </div>
+
+          <p class="qmeta" style="margin-top: 18px">
+            Reply within 1 business day
+            <span class="todo-joel">TODO-JOEL: confirm reply time</span>
+          </p>
+          <div class="qnav">
+            <button class="qback js-only" type="button" data-back="true">Back</button>
+            <button class="qbtn" type="submit">Send request</button>
+          </div>
+        </fieldset>
+
+        <div class="qnav no-js-only">
+          <button class="qbtn" type="submit">Send request</button>
+        </div>
+      </form>
+
+      <div class="qdone" id="estimate-done">
+        <div class="spark" aria-hidden="true"></div>
+        <h3 class="qh" tabindex="-1">Found it. Your request is in.</h3>
+        <p>
+          We'll reply with questions or a first estimate.
+          Reply within 1 business day
+          <span class="todo-joel">TODO-JOEL: confirm reply time</span>
+        </p>
+      </div>
+
+      <div class="qfail" id="estimate-fail">
+        <h3 class="qh" tabindex="-1">That didn't go through.</h3>
+        <p>Your details are still here. Try again, or copy them so nothing is lost.</p>
+        <div class="fail-actions">
+          <button class="qbtn" type="button" id="retry-estimate">Try again</button>
+          <button class="qback" type="button" id="copy-details">Copy your details</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import "../scripts/estimate.ts";
+</script>

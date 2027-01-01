@@ -1,0 +1,27 @@
+{
+  "name": "heystack-site",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview --host 127.0.0.1 --port 4321",
+    "test": "playwright test",
+    "test:axe": "playwright test tests/axe.spec.ts",
+    "lighthouse": "node scripts/lighthouse.mjs",
+    "screenshots": "node scripts/screenshots.mjs"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.8",
+    "astro": "^7.5.8",
+    "sharp": "^0.35.6"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.1",
+    "chrome-launcher": "^1.2.3",
+    "lighthouse": "^13.9.1",
+    "typescript": "^7.1.2"
+  }
+}

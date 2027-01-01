@@ -1,0 +1,40 @@
+---
+import Base from "../layouts/Base.astro";
+import Hero from "../components/Hero.astro";
+import Services from "../components/Services.astro";
+import WhatWeBuild from "../components/WhatWeBuild.astro";
+import HowWeWork from "../components/HowWeWork.astro";
+import WorkWeveBuilt from "../components/WorkWeveBuilt.astro";
+import CaseStudies from "../components/CaseStudies.astro";
+import Estimate from "../components/Estimate.astro";
+import StickyCta from "../components/StickyCta.astro";
+
+const title = "Heystack · Software, AI and IT services";
+const description =
+  "Heystack builds custom .NET and AI software, Azure cloud and DevOps, systems integrations, and IT consulting. Pull back the noise and request a free estimate.";
+---
+
+<Base title={title} description={description}>
+  <Hero />
+  <main id="main">
+    <Services />
+    <WhatWeBuild />
+    <HowWeWork />
+    <WorkWeveBuilt />
+    <CaseStudies />
+    <Estimate />
+  </main>
+  <footer class="foot">
+    <span class="logo">Hey<span class="grad">stack</span></span>
+    <span>
+      hello@heystack.studio
+      <span class="todo-joel">TODO-JOEL: confirm public inbox</span>
+    </span>
+    <span>© 2027 Heystack</span>
+  </footer>
+  <StickyCta />
+</Base>
+
+<script>
+  import "../scripts/chrome.ts";
+</script>

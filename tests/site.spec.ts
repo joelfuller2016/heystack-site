@@ -1,0 +1,156 @@
+import { expect, test } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+
+async function fillStep1(page: import("@playwright/test").Page, service = "Custom app") {
+  await page.getByRole("checkbox", { name: service }).check();
+  await page.getByRole("button", { name: "Next: your project" }).click();
+}
+
+async function fillStep2(page: import("@playwright/test").Page) {
+  await page.locator("#description").fill("We need a small internal dashboard that replaces a weekly spreadsheet.");
+  await page.getByRole("button", { name: "Next: contact" }).click();
+}
+
+test("form validation shows inline errors and keeps the visitor on the step", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("#estimate").scrollIntoViewIfNeeded();
+  await page.getByRole("button", { name: "Next: your project" }).click();
+  await expect(page.locator("#err-services")).toHaveText(/Pick at least one/);
+  await expect(page.locator("#step-live")).toHaveText("Step 1 of 3");
+
+  await fillStep1(page);
+  await page.getByRole("button", { name: "Next: contact" }).click();
+  await expect(page.locator("#err-description")).toHaveText(/sentence or two/);
+  await expect(page.locator("#step-live")).toHaveText("Step 2 of 3");
+});
+
+test("Back keeps entered data", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("#estimate").scrollIntoViewIfNeeded();
+  await fillStep1(page, "Integration");
+  await page.locator("#description").fill("Payroll export and scheduling do not talk to each other.");
+  await page.locator("#budget").selectOption("$15k–50k");
+  await page.getByRole("button", { name: "Next: contact" }).click();
+  await page.locator("#name").fill("Dana Rivera");
+  await page.getByRole("button", { name: "Back" }).click();
+  await expect(page.locator("#description")).toHaveValue(/Payroll export/);
+  await expect(page.locator("#budget")).toHaveValue("$15k–50k");
+  await page.getByRole("button", { name: "Back" }).click();
+  await expect(page.getByRole("checkbox", { name: "Integration" })).toBeChecked();
+});
+
+test("Not sure yet is exclusive", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("#estimate").scrollIntoViewIfNeeded();
+  await page.getByRole("checkbox", { name: "Custom app" }).check();
+  await page.getByRole("checkbox", { name: "AI & automation" }).check();
+  await page.getByRole("checkbox", { name: "Not sure yet" }).check();
+  await expect(page.getByRole("checkbox", { name: "Custom app" })).not.toBeChecked();
+  await expect(page.getByRole("checkbox", { name: "AI & automation" })).not.toBeChecked();
+  await expect(page.getByRole("checkbox", { name: "Not sure yet" })).toBeChecked();
+  await page.getByRole("checkbox", { name: "IT consulting" }).check();
+  await expect(page.getByRole("checkbox", { name: "Not sure yet" })).not.toBeChecked();
+});
+
+test("confirmation appears only after a real 202", async ({ page }) => {
+  await page.route("**/api/estimate", async (route) => {
+    await route.fulfill({
+      status: 202,
+      contentType: "application/json",
+      body: JSON.stringify({ ok: true, accepted: true }),
+    });
+  });
+  await page.goto("/");
+  await page.locator("#estimate").scrollIntoViewIfNeeded();
+  await fillStep1(page);
+  await fillStep2(page);
+  await page.locator("#name").fill("Dana Rivera");
+  await page.locator("#email").fill("dana@example.com");
+  await page.getByRole("button", { name: "Send request" }).click();
+  await expect(page.getByRole("heading", { name: "Found it. Your request is in." })).toBeVisible();
+});
+
+test("failure shows retry and copy details, and a 200 is not treated as success", async ({ page }) => {
+  await page.route("**/api/estimate", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ ok: true }),
+    });
+  });
+  await page.goto("/");
+  await page.locator("#estimate").scrollIntoViewIfNeeded();
+  await fillStep1(page);
+  await fillStep2(page);
+  await page.locator("#name").fill("Dana Rivera");
+  await page.locator("#email").fill("dana@example.com");
+  await page.getByRole("button", { name: "Send request" }).click();
+  await expect(page.getByRole("heading", { name: "Found it. Your request is in." })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "That didn't go through." })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Try again" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Copy your details" })).toBeVisible();
+});
+
+test("reduced motion uses the static revealed hero", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await expect(page.locator("#hero")).toHaveClass(/is-revealed/);
+  await expect(page.locator("#filaments")).toBeHidden();
+  await expect(page.getByRole("heading", { name: /Pull back the noise/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Get a free estimate" }).first()).toBeVisible();
+});
+
+test("keyboard can reveal and reset the hero", async ({ page }) => {
+  await page.goto("/");
+  const toggle = page.locator("#reveal-toggle");
+  await toggle.focus();
+  await expect(toggle).toBeFocused();
+  await page.keyboard.press("ArrowRight");
+  await expect(toggle).toHaveText("Reset");
+  await page.keyboard.press("ArrowLeft");
+  await expect(toggle).toHaveText("Reveal the build");
+  await page.keyboard.press("Enter");
+  await expect(toggle).toHaveText("Reset");
+});
+
+test("sticky estimate bar shows after the hero and hides on the estimate section", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const bar = page.locator("#sticky-cta");
+  await expect(bar).not.toHaveClass(/is-visible/);
+  await page.locator("#services").scrollIntoViewIfNeeded();
+  await expect(bar).toHaveClass(/is-visible/);
+  await page.locator("#estimate").scrollIntoViewIfNeeded();
+  await expect(bar).not.toHaveClass(/is-visible/);
+});
+
+test("vertical touch scroll is not blocked by the hero canvas", async ({ page, context }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const canvas = page.locator("#filaments");
+  await expect(canvas).toBeVisible();
+  const box = await canvas.boundingBox();
+  expect(box).toBeTruthy();
+  const x = (box?.x ?? 0) + (box?.width ?? 0) / 2;
+  const y = (box?.y ?? 0) + (box?.height ?? 0) / 2;
+  const cdp = await context.newCDPSession(page);
+  await cdp.send("Input.dispatchTouchEvent", {
+    type: "touchStart",
+    touchPoints: [{ x, y }],
+  });
+  await cdp.send("Input.dispatchTouchEvent", {
+    type: "touchMove",
+    touchPoints: [{ x, y: y - 220 }],
+  });
+  await cdp.send("Input.dispatchTouchEvent", {
+    type: "touchEnd",
+    touchPoints: [],
+  });
+  await expect.poll(async () => page.evaluate(() => window.scrollY)).toBeGreaterThan(40);
+});
+
+test("axe has zero violations on the home page", async ({ page }) => {
+  await page.goto("/");
+  const results = await new AxeBuilder({ page }).analyze();
+  expect(results.violations).toEqual([]);
+});

@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.astro/
+.wrangler/
+test-results/
+playwright-report/
+blob-report/
+lighthouse-report.json
+.lighthouseci/
+*.log
+.playwright-mcp/
+.DS_Store
+.env
+.env.*

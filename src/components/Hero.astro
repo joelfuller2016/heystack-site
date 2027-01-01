@@ -1,0 +1,77 @@
+---
+---
+
+<header class="hero" id="hero">
+  <nav class="nav" aria-label="Main">
+    <a class="logo" href="#hero" aria-label="Heystack home">Hey<span class="grad">stack</span></a>
+    <ul class="links">
+      <li><a href="#services">Services</a></li>
+      <li><a href="#build">What we build</a></li>
+      <li><a href="#how">How we work</a></li>
+      <li><a href="#work">Work</a></li>
+    </ul>
+    <a class="navcta" href="#estimate" data-cta="nav">Get an estimate</a>
+  </nav>
+
+  <picture class="hero-art">
+    <source
+      media="(max-width: 640px)"
+      type="image/avif"
+      srcset="/art/pull-phone-390.avif 390w, /art/pull-phone-585.avif 585w, /art/pull-phone-720.avif 720w"
+      sizes="100vw"
+    />
+    <source
+      media="(max-width: 640px)"
+      type="image/webp"
+      srcset="/art/pull-phone-390.webp 390w, /art/pull-phone-585.webp 585w, /art/pull-phone-720.webp 720w"
+      sizes="100vw"
+    />
+    <source
+      type="image/avif"
+      srcset="/art/pull-desktop-640.avif 640w, /art/pull-desktop-960.avif 960w, /art/pull-desktop-1280.avif 1280w"
+      sizes="100vw"
+    />
+    <source
+      type="image/webp"
+      srcset="/art/pull-desktop-640.webp 640w, /art/pull-desktop-960.webp 960w, /art/pull-desktop-1280.webp 1280w"
+      sizes="100vw"
+    />
+    <img
+      src="/art/pull-desktop-1280.jpg"
+      alt=""
+      width="1280"
+      height="720"
+      fetchpriority="high"
+      decoding="async"
+    />
+  </picture>
+
+  <div class="hero-shade" aria-hidden="true"></div>
+  <canvas id="filaments" aria-hidden="true"></canvas>
+  <div class="ring" aria-hidden="true"><span>Drag to pull back the hay</span></div>
+
+  <div class="hcopy">
+    <p class="eyebrow">
+      <i aria-hidden="true"></i>
+      <span class="long">Heystack · software, AI &amp; IT services</span>
+      <span class="short">Software &amp; IT studio</span>
+    </p>
+    <h1>Pull back the noise. <em class="grad">Find the build.</em></h1>
+    <p class="sub">
+      <span class="long">Custom .NET and AI development, Azure cloud and DevOps, systems integrations and IT consulting. Clear away the options that don't fit and keep the one that does.</span>
+      <span class="short">.NET &amp; AI development, Azure cloud, integrations and IT consulting.</span>
+    </p>
+    <div class="ctas">
+      <a class="btn" href="#estimate" data-cta="hero">Get a free estimate</a>
+      <a class="btn2" href="#services">Services</a>
+    </div>
+  </div>
+
+  <button class="reveal-toggle" id="reveal-toggle" type="button" aria-pressed="false">
+    Reveal the build
+  </button>
+</header>
+
+<script>
+  import "../scripts/hero.ts";
+</script>

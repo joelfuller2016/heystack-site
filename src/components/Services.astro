@@ -1,0 +1,45 @@
+---
+const services = [
+  {
+    n: "01",
+    title: "Custom software & .NET",
+    body: "Web apps, APIs and internal tools built on .NET, made to be maintained, not just launched.",
+  },
+  {
+    n: "02",
+    title: "AI that earns its keep",
+    body: "Assistants, document processing and automations wired into the way your team already works.",
+  },
+  {
+    n: "03",
+    title: "Azure cloud & DevOps",
+    body: "Migrations, Azure DevOps pipelines, and cost and reliability tune-ups for what you already run.",
+  },
+  {
+    n: "04",
+    title: "Systems integrations",
+    body: "HR, payroll and business systems (Paylocity and others) connected so data is entered once.",
+  },
+  {
+    n: "05",
+    title: "IT consulting",
+    body: "Architecture reviews, tech roadmaps and an honest second opinion before you spend.",
+  },
+];
+---
+
+<section class="sec" id="services" aria-labelledby="h-svc">
+  <div class="wrap">
+    <p class="kick">Services</p>
+    <h2 id="h-svc">Everything you were digging for, <em class="grad">in one studio.</em></h2>
+    <div class="svcs">
+      {services.map((service) => (
+        <article class="svc">
+          <span class="n">{service.n}</span>
+          <h3>{service.title}</h3>
+          <p>{service.body}</p>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>

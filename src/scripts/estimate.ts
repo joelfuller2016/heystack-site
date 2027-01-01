@@ -1,0 +1,238 @@
+import { track } from "./track";
+
+const SERVICES_UNSURE = "Not sure yet";
+
+type FormState = {
+  started: boolean;
+};
+
+const form = document.getElementById("estimate-form");
+const card = document.getElementById("estimate-card");
+
+if (form instanceof HTMLFormElement && card) {
+  const state: FormState = { started: false };
+  const live = document.getElementById("step-live");
+  const done = document.getElementById("estimate-done");
+  const fail = document.getElementById("estimate-fail");
+  const copyBtn = document.getElementById("copy-details");
+  const retryBtn = document.getElementById("retry-estimate");
+
+  form.classList.add("is-enhanced");
+  showStep(1, false);
+
+  form.addEventListener("focusin", () => {
+    if (!state.started) {
+      state.started = true;
+      track("estimate_start");
+    }
+  });
+
+  form.addEventListener("change", (event) => {
+    const target = event.target;
+    if (!(target instanceof HTMLInputElement) || target.name !== "services") return;
+    syncServices(target);
+    clearError("services");
+  });
+
+  form.querySelectorAll("input, textarea, select").forEach((field) => {
+    field.addEventListener("blur", () => {
+      if (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement || field instanceof HTMLSelectElement) {
+        validateField(field);
+      }
+    });
+  });
+
+  form.addEventListener("click", (event) => {
+    const target = event.target;
+    if (!(target instanceof HTMLElement)) return;
+    const button = target.closest("button");
+    if (!(button instanceof HTMLButtonElement)) return;
+
+    if (button.dataset.next === "true") {
+      event.preventDefault();
+      const step = currentStep();
+      if (!validateStep(step)) return;
+      track("step_complete", { step });
+      showStep(step + 1);
+    }
+
+    if (button.dataset.back === "true") {
+      event.preventDefault();
+      const step = currentStep();
+      if (step > 1) showStep(step - 1);
+    }
+  });
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (!validateStep(1)) {
+      showStep(1);
+      return;
+    }
+    if (!validateStep(2)) {
+      showStep(2);
+      return;
+    }
+    if (!validateStep(3)) {
+      showStep(3);
+      return;
+    }
+
+    track("estimate_submit");
+    const payload = readForm();
+
+    try {
+      const response = await fetch("/api/estimate", {
+        method: "POST",
+        headers: { "content-type": "application/json", accept: "application/json" },
+        body: JSON.stringify(payload),
+      });
+
+      if (response.status === 202) {
+        track("step_complete", { step: 3 });
+        card.classList.remove("is-failed");
+        card.classList.add("is-complete");
+        done?.querySelector("h3")?.focus();
+        return;
+      }
+    } catch {
+      // Network failure falls through to the retry UI.
+    }
+
+    card.classList.remove("is-complete");
+    card.classList.add("is-failed");
+    fail?.querySelector("h3")?.focus();
+  });
+
+  retryBtn?.addEventListener("click", () => {
+    card.classList.remove("is-failed");
+    showStep(3);
+  });
+
+  copyBtn?.addEventListener("click", async () => {
+    const payload = readForm();
+    const text = [
+      `Services: ${payload.services.join(", ")}`,
+      `Project: ${payload.description}`,
+      `Budget: ${payload.budget || "(not given)"}`,
+      `Name: ${payload.name}`,
+      `Email: ${payload.email}`,
+      `Company: ${payload.company || "(not given)"}`,
+    ].join("\n");
+    try {
+      await navigator.clipboard.writeText(text);
+      copyBtn.textContent = "Copied";
+    } catch {
+      copyBtn.textContent = "Copy failed. Select the text instead.";
+    }
+  });
+
+  function currentStep(): number {
+    const active = form.querySelector("[data-step].is-active");
+    return Number(active?.getAttribute("data-step") ?? "1");
+  }
+
+  function showStep(step: number, focusHeading = true): void {
+    form.querySelectorAll("[data-step]").forEach((fieldset) => {
+      const n = Number(fieldset.getAttribute("data-step"));
+      fieldset.classList.toggle("is-active", n === step);
+    });
+    form.querySelectorAll(".qprog li").forEach((item, index) => {
+      item.classList.toggle("is-done", index + 1 < step);
+      if (index + 1 === step) item.setAttribute("aria-current", "step");
+      else item.removeAttribute("aria-current");
+    });
+    const back = form.querySelector<HTMLButtonElement>(`[data-step="${step}"] [data-back]`);
+    if (back) back.disabled = step === 1;
+    if (live) live.textContent = `Step ${step} of 3`;
+    if (!focusHeading) return;
+    const heading = form.querySelector(`[data-step="${step}"] legend.qh`);
+    if (heading instanceof HTMLElement) heading.focus();
+  }
+
+  function selectedServices(): string[] {
+    return [...form.querySelectorAll<HTMLInputElement>('input[name="services"]:checked')].map((input) => input.value);
+  }
+
+  function syncServices(changed: HTMLInputElement): void {
+    const boxes = [...form.querySelectorAll<HTMLInputElement>('input[name="services"]')];
+    if (changed.value === SERVICES_UNSURE && changed.checked) {
+      boxes.forEach((box) => {
+        if (box !== changed) box.checked = false;
+      });
+      return;
+    }
+    if (changed.checked) {
+      const unsure = boxes.find((box) => box.value === SERVICES_UNSURE);
+      if (unsure) unsure.checked = false;
+    }
+  }
+
+  function setError(id: string, message: string): void {
+    const el = document.getElementById(id);
+    if (el) el.textContent = message;
+  }
+
+  function clearError(id: string): void {
+    setError(`err-${id}`, "");
+  }
+
+  function validateField(field: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement): boolean {
+    if (field.name === "description") {
+      const ok = field.value.trim().length >= 10;
+      setError("err-description", ok ? "" : "A sentence or two is plenty.");
+      return ok;
+    }
+    if (field.name === "name") {
+      const ok = field.value.trim().length > 0;
+      setError("err-name", ok ? "" : "Please enter your name.");
+      return ok;
+    }
+    if (field.name === "email") {
+      const ok = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(field.value.trim());
+      setError("err-email", ok ? "" : "Please enter an email we can reply to, like name@company.com.");
+      return ok;
+    }
+    return true;
+  }
+
+  function validateStep(step: number): boolean {
+    if (step === 1) {
+      const ok = selectedServices().length > 0;
+      setError("err-services", ok ? "" : "Pick at least one, or choose “Not sure yet”.");
+      if (!ok) form.querySelector<HTMLInputElement>('input[name="services"]')?.focus();
+      return ok;
+    }
+    if (step === 2) {
+      const desc = form.elements.namedItem("description");
+      if (desc instanceof HTMLTextAreaElement) {
+        const ok = validateField(desc);
+        if (!ok) desc.focus();
+        return ok;
+      }
+    }
+    if (step === 3) {
+      const name = form.elements.namedItem("name");
+      const email = form.elements.namedItem("email");
+      const nameOk = name instanceof HTMLInputElement ? validateField(name) : false;
+      const emailOk = email instanceof HTMLInputElement ? validateField(email) : false;
+      if (!nameOk && name instanceof HTMLInputElement) name.focus();
+      else if (!emailOk && email instanceof HTMLInputElement) email.focus();
+      return nameOk && emailOk;
+    }
+    return true;
+  }
+
+  function readForm() {
+    const data = new FormData(form);
+    return {
+      services: selectedServices(),
+      description: String(data.get("description") ?? "").trim(),
+      budget: String(data.get("budget") ?? ""),
+      name: String(data.get("name") ?? "").trim(),
+      email: String(data.get("email") ?? "").trim(),
+      company: String(data.get("company") ?? "").trim(),
+      website: String(data.get("website") ?? "").trim(),
+    };
+  }
+}
