@@ -422,6 +422,48 @@ test("sticky bar shows after the hero and hides on what we build while estimates
   await expect(bar).not.toHaveClass(/is-visible/);
 });
 
+test("closed sticky bar hides while the estimate section is in view", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const bar = page.locator("#sticky-cta");
+  await page.locator("#how").scrollIntoViewIfNeeded();
+  await expect(bar).toHaveClass(/is-visible/);
+  await expect(bar.getByRole("link", { name: "See what we build" })).toBeVisible();
+  await page.locator("#estimate").scrollIntoViewIfNeeded();
+  await expect(bar).not.toHaveClass(/is-visible/);
+  await expect(bar).toBeHidden();
+});
+
+test("phone hero CTAs stay at least 16px above the nest", async ({ page }) => {
+  for (const width of [360, 390, 430]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto("/");
+    await page.evaluate(() => document.fonts.ready);
+    await expect.poll(async () => page.locator("#hero").getAttribute("data-pearl-y")).not.toBeNull();
+    const gap = await page.evaluate(() => {
+      const ctas = document.querySelector(".ctas");
+      const img = document.querySelector(".hero-art img");
+      const hero = document.getElementById("hero");
+      if (!(ctas instanceof HTMLElement) || !(img instanceof HTMLImageElement) || !hero) return -1;
+      const phone = img.currentSrc.includes("pull-phone");
+      const sourceW = Number(phone ? img.dataset.pearlPhoneW : img.dataset.pearlDesktopW);
+      const sourceH = Number(phone ? img.dataset.pearlPhoneH : img.dataset.pearlDesktopH);
+      const artY = Number(phone ? img.dataset.pearlPhoneY : img.dataset.pearlDesktopY);
+      const artR = Number(phone ? img.dataset.pearlPhoneR : img.dataset.pearlDesktopR);
+      const rect = img.getBoundingClientRect();
+      const scale = Math.max(rect.width / img.naturalWidth, rect.height / img.naturalHeight);
+      const drawW = img.naturalWidth * scale;
+      const drawH = img.naturalHeight * scale;
+      const position = getComputedStyle(img).objectPosition.split(/\s+/);
+      const posY = Number.parseFloat(position[1] ?? position[0] ?? "50") / 100;
+      const pearlY = rect.top + (rect.height - drawH) * posY + (artY / sourceH) * drawH;
+      const nestTop = pearlY - artR * (drawW / sourceW);
+      return nestTop - ctas.getBoundingClientRect().bottom;
+    });
+    expect(gap, `CTA clearance at ${width}px`).toBeGreaterThanOrEqual(16);
+  }
+});
+
 test("open estimates keep the sticky estimate bar", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("http://127.0.0.1:4323/");
@@ -559,6 +601,18 @@ test("desktop headline wraps to three lines", async ({ page }) => {
 test("name field describes its error", async ({ page }) => {
   await page.goto("http://127.0.0.1:4323/");
   await expect(page.locator("#name")).toHaveAttribute("aria-describedby", "err-name");
+});
+
+test("phone menu includes the estimates link", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Menu", exact: true }).click();
+  const estimateLink = page.locator("#site-menu").getByRole("link", { name: "Estimates opening soon" });
+  await expect(estimateLink).toBeVisible();
+  await expect(estimateLink).toHaveAttribute("href", "#estimate");
+  await estimateLink.click();
+  await expect(page.locator("#h-est")).toBeFocused();
+  await expect(page.locator("#estimate")).toBeInViewport();
 });
 
 test("phone menu opens, closes on Escape, and returns focus", async ({ page }) => {
