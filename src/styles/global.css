@@ -319,11 +319,13 @@ h2 {
 
 .ring {
   position: absolute;
-  left: calc(50% + 258px);
-  top: 54%;
-  width: 300px;
-  height: 300px;
-  margin: -150px;
+  left: auto;
+  right: max(24px, 7vw);
+  top: auto;
+  bottom: 16%;
+  width: min(280px, 28vw);
+  height: min(280px, 28vw);
+  margin: 0;
   border-radius: 50%;
   border: 1px dashed rgba(237, 235, 245, 0.28);
   z-index: 3;
@@ -333,7 +335,8 @@ h2 {
 .ring span {
   position: absolute;
   left: 50%;
-  top: -34px;
+  top: auto;
+  bottom: -30px;
   transform: translateX(-50%);
   white-space: nowrap;
   font-size: 11px;
@@ -887,6 +890,15 @@ legend {
 }
 
 @media (max-width: 900px) {
+  .links,
+  .navcta {
+    display: none;
+  }
+
+  .nav {
+    padding: 20px var(--gutter);
+  }
+
   .svcs {
     grid-template-columns: 1fr 1fr;
   }
@@ -916,15 +928,6 @@ legend {
     --gutter: 22px;
   }
 
-  .links,
-  .navcta {
-    display: none;
-  }
-
-  .nav {
-    padding: 20px var(--gutter);
-  }
-
   .hero {
     min-height: 100svh;
   }
@@ -939,15 +942,12 @@ legend {
 
   .ring {
     left: 50%;
+    right: auto;
     top: 68%;
+    bottom: auto;
     width: 200px;
     height: 200px;
     margin: -100px;
-  }
-
-  .ring span {
-    top: auto;
-    bottom: -30px;
   }
 
   .hcopy {

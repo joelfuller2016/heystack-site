@@ -363,6 +363,24 @@ test("step_complete fires once per step per session", async ({ page }) => {
   expect(steps).toEqual([1, 2]);
 });
 
+test("768px uses the compact nav and keeps the drag cue off the headline", async ({ page }) => {
+  await page.setViewportSize({ width: 768, height: 1024 });
+  await page.goto("/");
+  await expect(page.locator(".links")).toBeHidden();
+  await expect(page.locator(".navcta")).toBeHidden();
+  await expect(page.getByRole("link", { name: "Get a free estimate" })).toBeVisible();
+
+  const overlap = await page.evaluate(() => {
+    const cue = document.querySelector(".ring span");
+    const headline = document.querySelector("h1");
+    if (!(cue instanceof HTMLElement) || !(headline instanceof HTMLElement)) return true;
+    const a = cue.getBoundingClientRect();
+    const b = headline.getBoundingClientRect();
+    return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+  });
+  expect(overlap).toBe(false);
+});
+
 test("axe has zero violations on the home page", async ({ page }) => {
   await page.goto("/");
   const results = await new AxeBuilder({ page }).analyze();
