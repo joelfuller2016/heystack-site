@@ -1,7 +1,7 @@
 /**
  * Cloudflare Pages Function: POST /api/estimate
  *
- * Delivery is OFF unless ESTIMATE_DELIVERY_ENABLED is set.
+ * Delivery is OFF unless ESTIMATE_DELIVERY_ENABLED is exactly "true".
  * Even when the flag is set, this handler does not send email.
  * TODO-JOEL: after Joel approves a destination, wire Cloudflare Email Routing
  * (or another approved transport). Do not add a recipient until then.
@@ -64,7 +64,7 @@ function escapeHtml(value: string): string {
     .replaceAll('"', "&quot;");
 }
 
-function htmlPage(status: number, title: string, message: string): Response {
+function htmlPage(status: number, title: string, message: string, backLabel = "Back to the estimate form"): Response {
   const page = `<!doctype html>
 <html lang="en">
   <head>
@@ -82,7 +82,7 @@ function htmlPage(status: number, title: string, message: string): Response {
     <main>
       <h1>${escapeHtml(title)}</h1>
       <p>${escapeHtml(message)}</p>
-      <p><a href="/#estimate">Back to the estimate form</a></p>
+      <p><a href="/#estimate">${escapeHtml(backLabel)}</a></p>
     </main>
   </body>
 </html>`;
@@ -101,8 +101,9 @@ function reply(
   body: Record<string, unknown>,
   title: string,
   message: string,
+  backLabel?: string,
 ): Response {
-  return wantsJson(request) ? json(status, body) : htmlPage(status, title, message);
+  return wantsJson(request) ? json(status, body) : htmlPage(status, title, message, backLabel);
 }
 
 function asString(value: unknown): string {
@@ -195,6 +196,17 @@ export async function handleEstimate(
     return reply(request, 405, { ok: false, error: "Method not allowed." }, "That didn't go through.", "Method not allowed.");
   }
 
+  if (env.ESTIMATE_DELIVERY_ENABLED !== "true") {
+    return reply(
+      request,
+      503,
+      { ok: false, error: "Estimates are opening soon. This request was not received." },
+      "Estimates opening soon",
+      "Estimates are opening soon. This request was not received.",
+      "Back to Heystack",
+    );
+  }
+
   const payload = await readPayload(request);
   if (!payload) {
     return reply(request, 400, { ok: false, error: "Could not read the request." }, "That didn't go through.", "Could not read the request.");
@@ -209,11 +221,8 @@ export async function handleEstimate(
     return reply(request, 400, { ok: false, error }, "That didn't go through.", error);
   }
 
-  const deliveryEnabled = Boolean(env.ESTIMATE_DELIVERY_ENABLED);
-  if (deliveryEnabled) {
-    // Flag is on, but no destination is wired. Accept the request and do not send.
-    // TODO-JOEL: Cloudflare Email Routing after destination approval.
-  }
+  // Delivery is enabled, but no destination is wired. Accept the request and do not send.
+  // TODO-JOEL: Cloudflare Email Routing after destination approval.
 
   return reply(
     request,
