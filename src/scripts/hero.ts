@@ -688,7 +688,7 @@ if (canvas instanceof HTMLCanvasElement && hero && toggle instanceof HTMLButtonE
       reveal("gesture", 1);
     } else if (dragAxis === "x") {
       if (pull >= completeAt) reveal("gesture", 1);
-      else animateTo(dragBase);
+      else animateTo(resumeTarget);
     } else {
       animateTo(resumeTarget);
     }
@@ -698,7 +698,7 @@ if (canvas instanceof HTMLCanvasElement && hero && toggle instanceof HTMLButtonE
 
   canvas.addEventListener("pointerup", endPointer);
   canvas.addEventListener("pointercancel", () => {
-    if (dragging) animateTo(dragBase);
+    if (dragging) animateTo(resumeTarget);
     dragging = false;
     dragAxis = "none";
   });
@@ -734,7 +734,12 @@ if (canvas instanceof HTMLCanvasElement && hero && toggle instanceof HTMLButtonE
   const artImage = document.querySelector(".hero-art img");
   if (artImage instanceof HTMLImageElement) {
     new ResizeObserver(recomputePearl).observe(artImage);
-    artImage.addEventListener("load", recomputePearl);
+    artImage.addEventListener("load", () => {
+      placePearl();
+      if (reduceMotion.matches) return;
+      if (canvas.width > 0) seed();
+      if (canvas.width > 0) draw();
+    });
   }
 
   const watchResolution = () => {

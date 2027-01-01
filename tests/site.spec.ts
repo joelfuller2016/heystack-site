@@ -536,6 +536,38 @@ test("open phone menu is opaque and locks body scroll", async ({ page }) => {
   await expect(page.locator("body")).not.toHaveCSS("overflow", "hidden");
 });
 
+test("a short horizontal drag resumes an interrupted hero reveal", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  await expect(page.locator("#filaments")).toBeVisible();
+  await page.getByRole("button", { name: "Reveal the build" }).click();
+  const canvas = page.locator("#filaments");
+  const box = await canvas.boundingBox();
+  expect(box).toBeTruthy();
+  const x = (box?.x ?? 0) + (box?.width ?? 0) * 0.72;
+  const y = (box?.y ?? 0) + (box?.height ?? 0) * 0.52;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 24, y, { steps: 3 });
+  await page.mouse.up();
+  await expect.poll(async () => page.locator("#hero").evaluate((el) => Number.parseFloat(getComputedStyle(el).getPropertyValue("--pull")))).toBeGreaterThan(0.98);
+  await expect(page.getByRole("button", { name: "Reset" })).toBeVisible();
+});
+
+test("leaving the compact breakpoint closes the menu and releases tab", async ({ page }) => {
+  await page.setViewportSize({ width: 768, height: 1024 });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Menu", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Menu", exact: true })).toHaveAttribute("aria-expanded", "true");
+  await page.setViewportSize({ width: 1024, height: 900 });
+  await expect(page.locator("#menu-toggle")).toHaveAttribute("aria-expanded", "false");
+  await expect(page.locator("body")).not.toHaveCSS("overflow", "hidden");
+  await page.locator(".navcta").focus();
+  await page.keyboard.press("Tab");
+  await expect(page.locator(".navcta")).not.toBeFocused();
+  await expect(page.locator("#menu-toggle")).not.toBeFocused();
+});
+
 test("a vertical drag resumes an interrupted hero reveal", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");

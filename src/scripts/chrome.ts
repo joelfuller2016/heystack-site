@@ -53,7 +53,13 @@ siteMenu?.querySelectorAll("a").forEach((link) => {
   });
 });
 
+const compactNav = window.matchMedia("(max-width: 900px)");
+compactNav.addEventListener("change", () => {
+  if (!compactNav.matches && menuToggle?.getAttribute("aria-expanded") === "true") setMenu(false);
+});
+
 document.addEventListener("keydown", (event) => {
+  if (!compactNav.matches) return;
   if (menuToggle?.getAttribute("aria-expanded") !== "true") return;
   if (event.key === "Escape") {
     setMenu(false);
