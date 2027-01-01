@@ -95,13 +95,17 @@ if (form instanceof HTMLFormElement && card) {
         done?.querySelector("h3")?.focus();
         return;
       }
+
+      const apiError = await readApiError(response);
+      if (response.status === 400 && apiError) {
+        showApiError(apiError);
+        return;
+      }
     } catch {
       // Network failure falls through to the retry UI.
     }
 
-    card.classList.remove("is-complete");
-    card.classList.add("is-failed");
-    fail?.querySelector("h3")?.focus();
+    showFailure();
   });
 
   retryBtn?.addEventListener("click", () => {
@@ -178,19 +182,39 @@ if (form instanceof HTMLFormElement && card) {
   }
 
   function validateField(field: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement): boolean {
+    const value = field.value.trim();
     if (field.name === "description") {
-      const ok = field.value.trim().length >= 10;
-      setError("err-description", ok ? "" : "A sentence or two is plenty.");
-      return ok;
+      if (value.length < 10) {
+        setError("err-description", "A sentence or two is plenty.");
+        return false;
+      }
+      if (value.length > 4000) {
+        setError("err-description", "Please shorten the project description.");
+        return false;
+      }
+      setError("err-description", "");
+      return true;
     }
     if (field.name === "name") {
-      const ok = field.value.trim().length > 0;
-      setError("err-name", ok ? "" : "Please enter your name.");
-      return ok;
+      if (value.length < 1) {
+        setError("err-name", "Please enter your name.");
+        return false;
+      }
+      if (value.length > 120) {
+        setError("err-name", "Please shorten your name.");
+        return false;
+      }
+      setError("err-name", "");
+      return true;
     }
     if (field.name === "email") {
-      const ok = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(field.value.trim());
+      const ok = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) && value.length <= 254;
       setError("err-email", ok ? "" : "Please enter an email we can reply to, like name@company.com.");
+      return ok;
+    }
+    if (field.name === "company") {
+      const ok = value.length <= 160;
+      setError("err-company", ok ? "" : "Please shorten the company name.");
       return ok;
     }
     return true;
@@ -214,13 +238,81 @@ if (form instanceof HTMLFormElement && card) {
     if (step === 3) {
       const name = form.elements.namedItem("name");
       const email = form.elements.namedItem("email");
+      const company = form.elements.namedItem("company");
       const nameOk = name instanceof HTMLInputElement ? validateField(name) : false;
       const emailOk = email instanceof HTMLInputElement ? validateField(email) : false;
+      const companyOk = company instanceof HTMLInputElement ? validateField(company) : true;
       if (!nameOk && name instanceof HTMLInputElement) name.focus();
       else if (!emailOk && email instanceof HTMLInputElement) email.focus();
-      return nameOk && emailOk;
+      else if (!companyOk && company instanceof HTMLInputElement) company.focus();
+      return nameOk && emailOk && companyOk;
     }
     return true;
+  }
+
+  function showFailure(message?: string): void {
+    const copy = document.getElementById("estimate-fail-copy");
+    if (copy) {
+      copy.textContent = message
+        ? `${message} Your details are still here. Try again, or copy them so nothing is lost.`
+        : "Your details are still here. Try again, or copy them so nothing is lost.";
+    }
+    card.classList.remove("is-complete");
+    card.classList.add("is-failed");
+    fail?.querySelector("h3")?.focus();
+  }
+
+  async function readApiError(response: Response): Promise<string | null> {
+    try {
+      const body = (await response.json()) as { error?: unknown };
+      return typeof body.error === "string" && body.error.trim() ? body.error.trim() : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function showApiError(message: string): void {
+    if (/service/i.test(message)) {
+      setError("err-services", message);
+      showStep(1);
+      form.querySelector<HTMLInputElement>('input[name="services"]')?.focus();
+      return;
+    }
+    if (/description/i.test(message)) {
+      setError("err-description", message);
+      showStep(2);
+      const desc = form.elements.namedItem("description");
+      if (desc instanceof HTMLTextAreaElement) desc.focus();
+      return;
+    }
+    if (/budget/i.test(message)) {
+      showStep(2);
+      const budget = form.elements.namedItem("budget");
+      if (budget instanceof HTMLSelectElement) budget.focus();
+      return;
+    }
+    if (/name/i.test(message) && !/company/i.test(message)) {
+      setError("err-name", message);
+      showStep(3);
+      const name = form.elements.namedItem("name");
+      if (name instanceof HTMLInputElement) name.focus();
+      return;
+    }
+    if (/email/i.test(message)) {
+      setError("err-email", message);
+      showStep(3);
+      const email = form.elements.namedItem("email");
+      if (email instanceof HTMLInputElement) email.focus();
+      return;
+    }
+    if (/company/i.test(message)) {
+      setError("err-company", message);
+      showStep(3);
+      const company = form.elements.namedItem("company");
+      if (company instanceof HTMLInputElement) company.focus();
+      return;
+    }
+    showFailure(message);
   }
 
   function readForm() {

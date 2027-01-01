@@ -39,6 +39,62 @@ test("Back keeps entered data", async ({ page }) => {
   await expect(page.getByRole("checkbox", { name: "Integration" })).toBeChecked();
 });
 
+test("Back to step 1 focuses the service legend", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("#estimate").scrollIntoViewIfNeeded();
+  await fillStep1(page);
+  await page.getByRole("button", { name: "Back" }).click();
+  await expect(page.locator('[data-step="1"] legend')).toBeFocused();
+  await expect(page.locator("#step-live")).toHaveText("Step 1 of 3");
+});
+
+test("client length limits match the estimate API", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("#estimate").scrollIntoViewIfNeeded();
+  await fillStep1(page);
+  await page.locator("#description").evaluate((field) => {
+    if (field instanceof HTMLTextAreaElement) field.value = "x".repeat(4001);
+  });
+  await page.getByRole("button", { name: "Next: contact" }).click();
+  await expect(page.locator("#err-description")).toHaveText(/shorten the project description/);
+  await expect(page.locator("#step-live")).toHaveText("Step 2 of 3");
+
+  await page.locator("#description").fill("We need a small internal dashboard that replaces a weekly spreadsheet.");
+  await page.getByRole("button", { name: "Next: contact" }).click();
+  await page.locator("#name").evaluate((field) => {
+    if (field instanceof HTMLInputElement) field.value = "D".repeat(121);
+  });
+  await page.locator("#email").fill("dana@example.com");
+  await page.locator("#company").evaluate((field) => {
+    if (field instanceof HTMLInputElement) field.value = "C".repeat(161);
+  });
+  await page.getByRole("button", { name: "Send request" }).click();
+  await expect(page.locator("#err-name")).toHaveText(/shorten your name/);
+  await expect(page.locator("#err-company")).toHaveText(/shorten the company name/);
+  await expect(page.locator("#step-live")).toHaveText("Step 3 of 3");
+});
+
+test("API 400 returns the visitor to the matching field", async ({ page }) => {
+  await page.route("**/api/estimate", async (route) => {
+    await route.fulfill({
+      status: 400,
+      contentType: "application/json",
+      body: JSON.stringify({ ok: false, error: "Please shorten the project description." }),
+    });
+  });
+  await page.goto("/");
+  await page.locator("#estimate").scrollIntoViewIfNeeded();
+  await fillStep1(page);
+  await fillStep2(page);
+  await page.locator("#name").fill("Dana Rivera");
+  await page.locator("#email").fill("dana@example.com");
+  await page.getByRole("button", { name: "Send request" }).click();
+  await expect(page.locator("#err-description")).toHaveText("Please shorten the project description.");
+  await expect(page.locator("#step-live")).toHaveText("Step 2 of 3");
+  await expect(page.locator("#description")).toBeFocused();
+  await expect(page.getByRole("heading", { name: "That didn't go through." })).toHaveCount(0);
+});
+
 test("Not sure yet is exclusive", async ({ page }) => {
   await page.goto("/");
   await page.locator("#estimate").scrollIntoViewIfNeeded();

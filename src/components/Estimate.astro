@@ -38,7 +38,7 @@ const services = [
         </ol>
 
         <fieldset data-step="1" class="is-active">
-          <legend class="qh">What are you looking for?</legend>
+          <legend class="qh" tabindex="-1">What are you looking for?</legend>
           <p class="qhint">Pick any that fit. You can change this later.</p>
           <div class="chips">
             {services.map((service) => (
@@ -58,7 +58,7 @@ const services = [
         <fieldset data-step="2">
           <legend class="qh" tabindex="-1">Tell us about it</legend>
           <label class="fl" for="description">What's the problem or idea?</label>
-          <textarea id="description" name="description" required minlength="10" rows="4" aria-describedby="desc-help err-description"></textarea>
+          <textarea id="description" name="description" required minlength="10" maxlength="4000" rows="4" aria-describedby="desc-help err-description"></textarea>
           <div class="help" id="desc-help">
             Two examples you can start from:
             <ul>
@@ -88,13 +88,14 @@ const services = [
         <fieldset data-step="3">
           <legend class="qh" tabindex="-1">Where should we send the estimate?</legend>
           <label class="fl" for="name">Name</label>
-          <input id="name" name="name" autocomplete="name" required />
+          <input id="name" name="name" autocomplete="name" required maxlength="120" />
           <p class="err" id="err-name" role="alert"></p>
           <label class="fl" for="email">Work email</label>
-          <input id="email" name="email" type="email" autocomplete="email" inputmode="email" required aria-describedby="err-email" />
+          <input id="email" name="email" type="email" autocomplete="email" inputmode="email" required maxlength="254" aria-describedby="err-email" />
           <p class="err" id="err-email" role="alert"></p>
           <label class="fl" for="company">Company <span class="opt">(optional)</span></label>
-          <input id="company" name="company" autocomplete="organization" />
+          <input id="company" name="company" autocomplete="organization" maxlength="160" aria-describedby="err-company" />
+          <p class="err" id="err-company" role="alert"></p>
 
           <div class="hp" aria-hidden="true">
             <label for="website">Website</label>
@@ -128,7 +129,7 @@ const services = [
 
       <div class="qfail" id="estimate-fail">
         <h3 class="qh" tabindex="-1">That didn't go through.</h3>
-        <p>Your details are still here. Try again, or copy them so nothing is lost.</p>
+        <p id="estimate-fail-copy">Your details are still here. Try again, or copy them so nothing is lost.</p>
         <div class="fail-actions">
           <button class="qbtn" type="button" id="retry-estimate">Try again</button>
           <button class="qback" type="button" id="copy-details">Copy your details</button>
