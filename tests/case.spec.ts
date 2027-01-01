@@ -43,6 +43,21 @@ for (const [state, url] of [["closed", "/"], ["open", "http://127.0.0.1:4323/"]]
     await recordMetrics(page);
     await page.goto(url);
 
+    const next = page.locator("#case article").nth(1);
+    if (state === "closed") {
+      await expect(next.getByText("In the works", { exact: true })).toBeVisible();
+      await expect(next.locator("a, button")).toHaveCount(0);
+    } else {
+      const link = next.getByRole("link", { name: "Tell us what you're looking for" });
+      await page.locator("#kanbanflow-toggle").focus();
+      await page.keyboard.press("Tab");
+      await expect(link).toBeFocused();
+      await expect(link).toHaveCSS("outline-style", "solid");
+      expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+      await page.keyboard.press("Enter");
+      await expect(page.locator("#h-est")).toBeFocused();
+    }
+
     const clicks = [
       { source: "hero", link: page.locator(".ctas").getByRole("link", { name: "Start an estimate" }) },
       { source: "nav", link: page.locator("#site-menu").getByRole("link", { name: "Estimate", exact: true }) },
@@ -50,7 +65,7 @@ for (const [state, url] of [["closed", "/"], ["open", "http://127.0.0.1:4323/"]]
       { source: "case_slot03", link: page.locator("#case article").nth(2).getByRole("link") },
       { source: "footer", link: page.locator("footer").getByRole("link", { name: /estimate/i }) },
     ];
-    const expected: string[] = [];
+    const expected: string[] = state === "open" ? ["case_slot02"] : [];
     const estimate = page.locator("#estimate");
     const destination = state === "open" ? page.locator("#estimate-form") : estimate.getByText(/Estimates opening soon/i).first();
     for (const { source, link } of clicks) {
@@ -112,7 +127,6 @@ test("the page introduces the studio, the three finds, five services and four st
   await expect(finds.nth(0)).toContainText(/Find No\. 01/i);
   await expect(finds.nth(0).getByText("Live", { exact: true })).toBeVisible();
   await expect(finds.nth(1)).toContainText(/Find No\. 02/i);
-  await expect(finds.nth(1).locator("a, button")).toHaveCount(0);
   await expect(finds.nth(2)).toContainText(/Find No\. 03/i);
   await expect(page.locator("#services ol > li h3")).toHaveText([
     "Custom software & .NET", "AI that earns its keep", "Azure cloud & DevOps", "Systems integrations", "IT consulting",

@@ -1,14 +1,17 @@
 ---
 import "../styles/case.css";
 
+const estimatesOpen = import.meta.env.PUBLIC_ESTIMATES_OPEN === "true";
 const openSlots = [
   {
     number: "02",
+    action: estimatesOpen ? "Tell us what you're looking for" : null,
     title: "Next find in the works",
     description: "We're pulling the next one out of the stack now.",
   },
   {
     number: "03",
+    action: "Start an estimate",
     title: "This one could be yours.",
     description: "Tell us what you've been hunting for. We'll help you find and build the needle for your business.",
   },
@@ -75,11 +78,13 @@ const openSlots = [
             <p class="find-number">Find No. {slot.number}</p>
             <h3 id={`find-${slot.number}-title`}>{slot.title}</h3>
             <p class="find-description">{slot.description}</p>
-            {slot.number === "03" && (
-              <div class="slot-actions">
-                <a class="case-button" href="#estimate" data-cta="case_slot03">Start an estimate <span aria-hidden="true">→</span></a>
-              </div>
-            )}
+            <div class="slot-actions">
+              {slot.action ? (
+                <a class="case-button" href="#estimate" data-cta={`case_slot${slot.number}`}>{slot.action} <span aria-hidden="true">→</span></a>
+              ) : (
+                <span class="case-status">In the works</span>
+              )}
+            </div>
           </article>
         ))}
       </div>

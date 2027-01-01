@@ -149,15 +149,30 @@
   padding-top: 20px;
 }
 
+.case-status,
 .case-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 44px;
+  text-align: center;
   border: 0;
   border-radius: 999px;
   padding: 10px 14px;
-  background: var(--ink);
-  color: #09090c;
   font-size: 14px;
   line-height: 1.4;
   font-weight: 600;
+}
+
+.case-status {
+  border: 1px solid var(--line);
+  color: var(--soft);
+}
+
+.case-button {
+  background: var(--ink);
+  color: #09090c;
   cursor: pointer;
 }
 
