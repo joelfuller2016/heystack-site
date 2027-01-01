@@ -1,0 +1,7 @@
+# Preview hosts stay out of search results. Production on heystack.studio is not matched.
+# :project and :version are Cloudflare Pages placeholders for one hostname label.
+https://:project.pages.dev/*
+  X-Robots-Tag: noindex
+
+https://:version.:project.pages.dev/*
+  X-Robots-Tag: noindex

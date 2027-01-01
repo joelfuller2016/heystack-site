@@ -1,0 +1,40 @@
+---
+import Base from "../layouts/Base.astro";
+import Hero from "../components/Hero.astro";
+import Services from "../components/Services.astro";
+import WhatWeBuild from "../components/WhatWeBuild.astro";
+import HowWeWork from "../components/HowWeWork.astro";
+import WorkWeveBuilt from "../components/WorkWeveBuilt.astro";
+import CaseStudies from "../components/CaseStudies.astro";
+import Estimate from "../components/Estimate.astro";
+import StickyCta from "../components/StickyCta.astro";
+
+const title = "Heystack · Software, AI and IT services";
+const estimatesOpen = import.meta.env.PUBLIC_ESTIMATES_OPEN === "true";
+const description = estimatesOpen
+  ? "Heystack builds custom .NET and AI software, Azure cloud and DevOps, systems integrations, and IT consulting. Pull back the noise and request a free estimate."
+  : "Heystack builds custom .NET and AI software, Azure cloud and DevOps, systems integrations, and IT consulting. Pull back the noise and find the build.";
+const showCaseStudies = import.meta.env.PUBLIC_SHOW_CASE_STUDIES === "true";
+---
+
+<Base title={title} description={description}>
+  <Hero />
+  <main id="main">
+    <Services />
+    <WhatWeBuild />
+    <HowWeWork />
+    <WorkWeveBuilt />
+    {showCaseStudies && <CaseStudies />}
+    <Estimate />
+  </main>
+  <footer class="foot">
+    <span class="logo">Hey<span class="grad">stack</span></span>
+    <!-- TODO-JOEL: confirm public inbox hello@heystack.studio before showing it -->
+    <span>© 2027 Heystack</span>
+  </footer>
+  <StickyCta />
+</Base>
+
+<script>
+  import "../scripts/chrome.ts";
+</script>

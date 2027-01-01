@@ -1,0 +1,153 @@
+---
+const estimatesOpen = import.meta.env.PUBLIC_ESTIMATES_OPEN === "true";
+const services = [
+  "Custom app",
+  "AI & automation",
+  "Azure / cloud",
+  "Integration",
+  "IT consulting",
+  "Not sure yet",
+];
+---
+
+<section class="quote" id="estimate" aria-labelledby="h-est">
+  <div class="wrap qgrid">
+    <div>
+      <p class="kick">{estimatesOpen ? "Free estimate" : "Estimates"}</p>
+      <h2 id="h-est">{estimatesOpen ? <>Tell us what you're <em class="grad">looking for.</em></> : <>Estimates <em class="grad">opening soon.</em></>}</h2>
+      <p class="sub">{estimatesOpen ? "Three short steps. A person reads every request." : "The estimate request form is not open yet. Nothing on this page sends a request."}</p>
+      {estimatesOpen && (
+        <ul class="qpromise">
+          <li>Free estimate, no obligation</li>
+          <!-- TODO-JOEL: confirm reply time before showing a reply-time promise -->
+          <!-- TODO-JOEL: confirm public inbox quotes@heystack.studio before showing it -->
+        </ul>
+      )}
+    </div>
+
+    <div class="qcard" id="estimate-card">
+      {!estimatesOpen && (
+        <div class="qsoon">
+          <h3 class="qh">Estimates opening soon</h3>
+          <p>Heystack is not taking estimate requests yet. Check back here when the form opens.</p>
+        </div>
+      )}
+      {estimatesOpen && (
+      <>
+      <form class="estimate-form" id="estimate-form" method="post" action="/api/estimate">
+        <p class="qmeta js-only" id="step-live" aria-live="polite">Step 1 of 3</p>
+        <ol class="qprog js-only" aria-label="Progress">
+          <li aria-current="step"><span>1</span>Service</li>
+          <li><span>2</span>Project</li>
+          <li><span>3</span>Contact</li>
+        </ol>
+
+        <fieldset data-step="1" class="is-active">
+          <legend class="qh" tabindex="-1">What are you looking for?</legend>
+          <p class="qhint">Pick any that fit. You can change this later.</p>
+          <div class="chips">
+            {services.map((service) => (
+              <label class="chip">
+                <input type="checkbox" name="services" value={service} />
+                <span>{service}</span>
+              </label>
+            ))}
+          </div>
+          <p class="err" id="err-services" role="alert"></p>
+          <div class="qnav js-only">
+            <button class="qback" type="button" data-back="true" disabled>Back</button>
+            <button class="qbtn" type="button" data-next="true">Next: your project</button>
+          </div>
+        </fieldset>
+
+        <fieldset data-step="2">
+          <legend class="qh" tabindex="-1">Tell us about it</legend>
+          <label class="fl" for="description">What's the problem or idea?</label>
+          <textarea id="description" name="description" required minlength="10" maxlength="4000" rows="4" aria-describedby="desc-help err-description"></textarea>
+          <div class="help" id="desc-help">
+            Two examples you can start from:
+            <ul>
+              <li>Our payroll export and scheduling app don't talk, so HR re-keys hours every Friday.</li>
+              <li>We need a small internal dashboard on Azure that replaces a weekly spreadsheet.</li>
+            </ul>
+          </div>
+          <p class="err" id="err-description" role="alert"></p>
+          <label class="fl" for="budget">
+            Rough budget <span class="opt">(optional)</span>
+          </label>
+          <!-- TODO-JOEL: confirm budget ranges before treating these options as final -->
+          <select id="budget" name="budget">
+            <option value="">No range selected</option>
+            <option>Under $5k</option>
+            <option>$5k–15k</option>
+            <option>$15k–50k</option>
+            <option>$50k+</option>
+            <option>Not sure</option>
+          </select>
+          <div class="qnav js-only">
+            <button class="qback" type="button" data-back="true">Back</button>
+            <button class="qbtn" type="button" data-next="true">Next: contact</button>
+          </div>
+        </fieldset>
+
+        <fieldset data-step="3">
+          <legend class="qh" tabindex="-1">Where should we send the estimate?</legend>
+          <label class="fl" for="name">Name</label>
+          <input id="name" name="name" autocomplete="name" required maxlength="120" aria-describedby="err-name" />
+          <p class="err" id="err-name" role="alert"></p>
+          <label class="fl" for="email">Work email</label>
+          <input id="email" name="email" type="email" autocomplete="email" inputmode="email" required maxlength="254" aria-describedby="err-email" />
+          <p class="err" id="err-email" role="alert"></p>
+          <label class="fl" for="company">Company <span class="opt">(optional)</span></label>
+          <input id="company" name="company" autocomplete="organization" maxlength="160" aria-describedby="err-company" />
+          <p class="err" id="err-company" role="alert"></p>
+
+          <div class="hp" aria-hidden="true">
+            <label for="website">Website</label>
+            <input id="website" name="website" type="text" tabindex="-1" autocomplete="off" />
+          </div>
+
+          <!-- TODO-JOEL: confirm reply time before showing a reply-time promise -->
+          <div class="qnav">
+            <button class="qback js-only" type="button" data-back="true">Back</button>
+            <button class="qbtn" type="submit">Send request</button>
+          </div>
+        </fieldset>
+
+        <div class="qnav no-js-only">
+          <button class="qbtn" type="submit">Send request</button>
+        </div>
+      </form>
+
+      <div class="qdone" id="estimate-done">
+        <div class="spark" aria-hidden="true"></div>
+        <h3 class="qh" tabindex="-1">Found it. Your request is in.</h3>
+        <p>
+          We'll reply with questions or a first estimate.
+          <!-- TODO-JOEL: confirm reply time before showing a reply-time promise -->
+        </p>
+      </div>
+
+      <div class="qfail" id="estimate-fail">
+        <h3 class="qh" tabindex="-1">That didn't go through.</h3>
+        <p id="estimate-fail-copy">Your details are still here. Try again, or copy them so nothing is lost.</p>
+        <div class="fail-actions">
+          <button class="qbtn" type="button" id="retry-estimate">Try again</button>
+          <button class="qback" type="button" id="copy-details">Copy your details</button>
+        </div>
+        <label class="copy-fallback" id="estimate-copy-fallback" for="estimate-copy-text" hidden>
+          Your details
+          <textarea id="estimate-copy-text" readonly rows="7"></textarea>
+        </label>
+      </div>
+      </>
+      )}
+    </div>
+  </div>
+</section>
+
+{estimatesOpen && (
+  <script>
+    import "../scripts/estimate.ts";
+  </script>
+)}

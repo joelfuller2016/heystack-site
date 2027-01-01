@@ -1,0 +1,29 @@
+---
+const estimatesOpen = import.meta.env.PUBLIC_ESTIMATES_OPEN === "true";
+const steps = [
+  {
+    n: "1",
+    title: "Tell us what you're hunting for",
+    body: estimatesOpen ? "A short request. No call needed to get started." : "Estimate requests are opening soon.",
+  },
+  { n: "2", title: "We search it out", body: "Discovery, scope and a clear estimate before any work starts." },
+  { n: "3", title: "We build in the open", body: "Small releases and regular demos, so you're never left guessing." },
+  { n: "4", title: "You've found it", body: "Launch, handoff and support, and you keep the code." },
+];
+---
+
+<section class="sec" id="how" style="padding-top: 10px" aria-labelledby="h-how">
+  <div class="wrap">
+    <p class="kick">How we work</p>
+    <h2 id="h-how" tabindex="-1">Four moves <em class="grad">to the find.</em></h2>
+    <ol class="steps">
+      {steps.map((step) => (
+        <li>
+          <span class:list={["sn", step.n === "4" && "grad"]} aria-hidden="true">{step.n}</span>
+          <h3>{step.title}</h3>
+          <p>{step.body}</p>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>

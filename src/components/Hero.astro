@@ -1,0 +1,135 @@
+---
+const estimatesOpen = import.meta.env.PUBLIC_ESTIMATES_OPEN === "true";
+const estimateCta = estimatesOpen ? "Get a free estimate" : "Estimates opening soon";
+const navCta = estimatesOpen ? "Get an estimate" : "Estimates";
+---
+
+<header class="hero" id="hero">
+  <nav class="nav" aria-label="Main">
+    <a class="logo" href="#hero" aria-label="Heystack home">Hey<span class="grad">stack</span></a>
+    <button class="menu-toggle" id="menu-toggle" type="button" aria-expanded="false" aria-controls="site-menu">
+      Menu
+    </button>
+    <ul class="links" id="site-menu">
+      <li><a href="#services">Services</a></li>
+      <li><a href="#build">What we build</a></li>
+      <li><a href="#how">How we work</a></li>
+      <li><a href="#work">Work</a></li>
+    </ul>
+    <a class="navcta" href="#estimate" data-cta="nav">{navCta}</a>
+  </nav>
+  <div class="menu-scrim" id="menu-scrim" hidden></div>
+
+  <picture class="hero-art">
+    <source
+      media="(max-width: 640px)"
+      type="image/avif"
+      srcset="/art/pull-phone-390.avif 390w, /art/pull-phone-585.avif 585w, /art/pull-phone-720.avif 720w"
+      sizes="100vw"
+    />
+    <source
+      media="(max-width: 640px)"
+      type="image/webp"
+      srcset="/art/pull-phone-390.webp 390w, /art/pull-phone-585.webp 585w, /art/pull-phone-720.webp 720w"
+      sizes="100vw"
+    />
+    <source
+      type="image/avif"
+      srcset="/art/pull-desktop-640.avif 640w, /art/pull-desktop-960.avif 960w, /art/pull-desktop-1280.avif 1280w"
+      sizes="100vw"
+    />
+    <source
+      type="image/webp"
+      srcset="/art/pull-desktop-640.webp 640w, /art/pull-desktop-960.webp 960w, /art/pull-desktop-1280.webp 1280w"
+      sizes="100vw"
+    />
+    <img
+      src="/art/pull-desktop-1280.jpg"
+      alt=""
+      width="1280"
+      height="720"
+      fetchpriority="high"
+      decoding="async"
+      data-pearl-desktop-x="873"
+      data-pearl-desktop-y="376"
+      data-pearl-desktop-r="39"
+      data-pearl-desktop-w="1280"
+      data-pearl-desktop-h="720"
+      data-pearl-phone-x="360"
+      data-pearl-phone-y="806"
+      data-pearl-phone-r="39"
+      data-pearl-phone-w="720"
+      data-pearl-phone-h="1280"
+    />
+  </picture>
+
+  <div class="hero-shade" aria-hidden="true"></div>
+  <div class="pearl-dim" aria-hidden="true"></div>
+  <canvas id="filaments" aria-hidden="true"></canvas>
+  <div class="pearl-bloom" aria-hidden="true"></div>
+  <div class="pearl-shimmer" aria-hidden="true"></div>
+  <div class="ring" aria-hidden="true"><span>Drag to pull back the hay</span></div>
+
+  <div class="hcopy">
+    <p class="eyebrow">
+      <i aria-hidden="true"></i>
+      <span class="long">Heystack · software, AI &amp; IT services</span>
+      <span class="short">Software &amp; IT studio</span>
+    </p>
+    <h1>Pull back the noise. <em class="grad">Find the build.</em></h1>
+    <p class="sub">
+      <span class="long">Custom .NET and AI development, Azure cloud and DevOps, systems integrations and IT consulting. Clear away the options that don't fit and keep the one that does.</span>
+      <span class="short">.NET &amp; AI development, Azure cloud, integrations and IT consulting.</span>
+    </p>
+    <div class="ctas">
+      <a class="btn" href="#estimate" data-cta="hero">{estimateCta}</a>
+      <a class="btn2" href="#services">Services</a>
+    </div>
+  </div>
+
+  <button class="reveal-toggle" id="reveal-toggle" type="button" aria-pressed="false">
+    Reveal the build
+  </button>
+</header>
+
+<script is:inline>
+  (() => {
+    const hero = document.getElementById("hero");
+    const img = document.querySelector(".hero-art img");
+    if (!hero || !(img instanceof HTMLImageElement)) return;
+    const phone = window.matchMedia("(max-width: 640px)").matches;
+    const sourceW = Number(phone ? img.dataset.pearlPhoneW : img.dataset.pearlDesktopW);
+    const sourceH = Number(phone ? img.dataset.pearlPhoneH : img.dataset.pearlDesktopH);
+    const artX = Number(phone ? img.dataset.pearlPhoneX : img.dataset.pearlDesktopX);
+    const artY = Number(phone ? img.dataset.pearlPhoneY : img.dataset.pearlDesktopY);
+    const artR = Number(phone ? img.dataset.pearlPhoneR : img.dataset.pearlDesktopR);
+    const rect = img.getBoundingClientRect();
+    const heroRect = hero.getBoundingClientRect();
+    if (!rect.width || !sourceW || !sourceH) return;
+    const scale = Math.max(rect.width / sourceW, rect.height / sourceH);
+    const drawW = sourceW * scale;
+    const drawH = sourceH * scale;
+    const parts = getComputedStyle(img).objectPosition.trim().split(/\s+/);
+    const pos = (token, fallback) => {
+      if (!token) return fallback;
+      if (token.endsWith("%")) return Number.parseFloat(token) / 100;
+      if (token === "left" || token === "top") return 0;
+      if (token === "right" || token === "bottom") return 1;
+      if (token === "center") return 0.5;
+      return fallback;
+    };
+    const pearlX = rect.left - heroRect.left + (rect.width - drawW) * pos(parts[0], 0.5) + (artX / sourceW) * drawW;
+    const pearlY = rect.top - heroRect.top + (rect.height - drawH) * pos(parts[1] || parts[0], 0.5) + (artY / sourceH) * drawH;
+    const radius = artR * (drawW / sourceW);
+    hero.style.setProperty("--pearl-x", pearlX + "px");
+    hero.style.setProperty("--pearl-y", pearlY + "px");
+    hero.style.setProperty("--pearl-r", radius + "px");
+    hero.dataset.pearlX = pearlX.toFixed(2);
+    hero.dataset.pearlY = pearlY.toFixed(2);
+    hero.dataset.pearlR = radius.toFixed(2);
+  })();
+</script>
+
+<script>
+  import "../scripts/hero.ts";
+</script>
