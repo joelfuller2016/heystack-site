@@ -68,7 +68,7 @@ npm run lighthouse
 
 ## Estimate API
 
-`POST /api/estimate` validates the payload, rejects the honeypot, and returns **202** JSON. It does not send email.
+`POST /api/estimate` validates the payload, rejects the honeypot, and returns **202**. A request whose `Accept` header asks for JSON gets JSON. A plain form post gets a simple HTML confirmation or error page with a link back to the form. It does not send email.
 
 - `ESTIMATE_DELIVERY_ENABLED` unset or `false`: delivery stays off.
 - Even if the flag is set, no recipient is wired.

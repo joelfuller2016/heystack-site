@@ -51,6 +51,60 @@ function json(status: number, body: Record<string, unknown>): Response {
   });
 }
 
+function wantsJson(request: Request): boolean {
+  const accept = request.headers.get("accept") ?? "";
+  return accept.split(",").some((part) => part.trim().toLowerCase().startsWith("application/json"));
+}
+
+function escapeHtml(value: string): string {
+  return value
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}
+
+function htmlPage(status: number, title: string, message: string): Response {
+  const page = `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>${escapeHtml(title)} · Heystack</title>
+    <style>
+      body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #050507; color: #edebf5; font-family: sans-serif; }
+      main { max-width: 36rem; padding: 32px 24px; }
+      h1 { font-size: 2rem; line-height: 1.15; }
+      a { color: #7df9ff; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>${escapeHtml(title)}</h1>
+      <p>${escapeHtml(message)}</p>
+      <p><a href="/#estimate">Back to the estimate form</a></p>
+    </main>
+  </body>
+</html>`;
+  return new Response(page, {
+    status,
+    headers: {
+      "content-type": "text/html; charset=utf-8",
+      "cache-control": "no-store",
+    },
+  });
+}
+
+function reply(
+  request: Request,
+  status: number,
+  body: Record<string, unknown>,
+  title: string,
+  message: string,
+): Response {
+  return wantsJson(request) ? json(status, body) : htmlPage(status, title, message);
+}
+
 function asString(value: unknown): string {
   return typeof value === "string" ? value.trim() : "";
 }
@@ -138,21 +192,21 @@ export async function handleEstimate(
   env: EstimateEnv = {},
 ): Promise<Response> {
   if (request.method !== "POST") {
-    return json(405, { ok: false, error: "Method not allowed." });
+    return reply(request, 405, { ok: false, error: "Method not allowed." }, "That didn't go through.", "Method not allowed.");
   }
 
   const payload = await readPayload(request);
   if (!payload) {
-    return json(400, { ok: false, error: "Could not read the request." });
+    return reply(request, 400, { ok: false, error: "Could not read the request." }, "That didn't go through.", "Could not read the request.");
   }
 
   if (payload.website) {
-    return json(400, { ok: false, error: "Rejected." });
+    return reply(request, 400, { ok: false, error: "Rejected." }, "That didn't go through.", "Rejected.");
   }
 
   const error = validateEstimate(payload);
   if (error) {
-    return json(400, { ok: false, error });
+    return reply(request, 400, { ok: false, error }, "That didn't go through.", error);
   }
 
   const deliveryEnabled = Boolean(env.ESTIMATE_DELIVERY_ENABLED);
@@ -161,11 +215,17 @@ export async function handleEstimate(
     // TODO-JOEL: Cloudflare Email Routing after destination approval.
   }
 
-  return json(202, {
-    ok: true,
-    accepted: true,
-    delivery: "disabled",
-  });
+  return reply(
+    request,
+    202,
+    {
+      ok: true,
+      accepted: true,
+      delivery: "disabled",
+    },
+    "Found it. Your request is in.",
+    "We'll reply with questions or a first estimate.",
+  );
 }
 
 export const onRequestPost = async (context: {
