@@ -3,6 +3,9 @@ export type TrackName =
   | "step_complete"
   | "estimate_submit"
   | "hero_reveal"
+  | "case_in_view"
+  | "kanbanflow_card_click"
+  | "estimate_click"
   | "cta_click";
 
 export function track(name: TrackName, detail: Record<string, unknown> = {}): void {

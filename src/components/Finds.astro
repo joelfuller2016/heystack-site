@@ -1,0 +1,92 @@
+---
+import "../styles/case.css";
+
+const openSlots = [
+  {
+    number: "02",
+    title: "Next find in the works",
+    description: "We're pulling the next one out of the stack now.",
+  },
+  {
+    number: "03",
+    title: "This one could be yours.",
+    description: "Tell us what you've been hunting for. We'll help you find and build the needle for your business.",
+  },
+];
+---
+
+<section class="sec" id="finds" aria-labelledby="h-finds">
+  <div class="wrap">
+    <p class="kick">The finds</p>
+    <h2 id="h-finds" tabindex="-1">Every build is a needle <em class="grad">someone was hunting for.</em></h2>
+
+    <div class="case" id="case">
+      <div class="casehead">
+        <span>Heystack collection · <span class="grad">1 find live</span> · more in the works</span>
+        <span>Pulled from the stack, one at a time</span>
+      </div>
+      <div class="slots">
+        <article class="slot live" id="find-01" aria-labelledby="find-01-title" tabindex="-1">
+          <div class="pin" aria-hidden="true">
+            <svg width="300" height="40" viewBox="0 0 300 40">
+              <defs>
+                <linearGradient id="needle-steel" x1="0" x2="0" y1="0" y2="1">
+                  <stop stop-color="#fff" />
+                  <stop offset=".45" stop-color="#c9ccd8" />
+                  <stop offset="1" stop-color="#5e6172" />
+                </linearGradient>
+                <radialGradient id="needle-glint">
+                  <stop stop-color="#fff" />
+                  <stop offset=".18" stop-color="#e6dcff" />
+                  <stop offset=".45" stop-color="#b69cff" stop-opacity=".45" />
+                  <stop offset=".7" stop-color="#7df9ff" stop-opacity=".15" />
+                  <stop offset="1" stop-color="#7df9ff" stop-opacity="0" />
+                </radialGradient>
+              </defs>
+              <path d="M4 20 L254 17.8 Q270 15 284 20 Q270 25 254 22.2 Z" fill="url(#needle-steel)" />
+              <ellipse cx="270" cy="20" rx="8" ry="1.6" fill="#07070a" />
+              <circle cx="270" cy="20" r="20" fill="url(#needle-glint)" />
+              <path d="M270 1 L271 19 L270 39 L269 19Z M248 20 L270 19 L292 20 L270 21Z" fill="#fff" opacity=".9" />
+            </svg>
+          </div>
+          <p class="find-number">Find No. 01 · built in-house</p>
+          <h3 id="find-01-title">KanbanFlow</h3>
+          <p class="find-description"><b>You were looking for</b>One board where the whole team can see every task and who has it.</p>
+          <p class="find-description"><b>We found</b>A kanban board app, built and run by Heystack.</p>
+          <div class="slot-actions">
+            <button class="case-button" id="kanbanflow-toggle" type="button" aria-expanded="false" aria-controls="kanbanflow-details" hidden>
+              How it works
+            </button>
+            <span class="live-dot">Live</span>
+          </div>
+          <p class="find-details" id="kanbanflow-details">
+            Team members sign in to a private board. They can see who owns each task and follow its progress as it moves across the board.
+          </p>
+        </article>
+
+        {openSlots.map((slot) => (
+          <article class="slot" aria-labelledby={`find-${slot.number}-title`}>
+            <div class="pin" aria-hidden="true">
+              <svg width="220" height="40" viewBox="0 0 220 40" fill="none" stroke="currentColor">
+                <path d="M6 20 L174 17.8 Q190 15 202 20 Q190 25 174 22.2 Z" stroke-dasharray="4 4" />
+                <ellipse cx="190" cy="20" rx="8" ry="2" stroke-dasharray="3 3" />
+              </svg>
+            </div>
+            <p class="find-number">Find No. {slot.number}</p>
+            <h3 id={`find-${slot.number}-title`}>{slot.title}</h3>
+            <p class="find-description">{slot.description}</p>
+            {slot.number === "03" && (
+              <div class="slot-actions">
+                <a class="case-button" href="#estimate" data-cta="case_slot03">Start an estimate <span aria-hidden="true">→</span></a>
+              </div>
+            )}
+          </article>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import "../scripts/case";
+</script>
